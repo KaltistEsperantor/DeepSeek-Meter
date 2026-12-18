@@ -155,14 +155,38 @@ class StatusRepository(
                 if (name.isNotBlank()) add(name)
             }
         }
+        val title = displayName(item.optString("title"))
+        val healthCandidates = mutableListOf<ServiceHealth>()
+        for (index in 0 until affected.length()) {
+            val component = affected.optJSONObject(index) ?: continue
+            healthCandidates += healthFrom(component.optString("status"))
+        }
+        val updates = item.optJSONArray("updates") ?: JSONArray()
+        for (index in 0 until updates.length()) {
+            val update = updates.optJSONObject(index) ?: continue
+            val changes = update.optJSONArray("component_changes") ?: JSONArray()
+            for (changeIndex in 0 until changes.length()) {
+                val change = changes.optJSONObject(changeIndex) ?: continue
+                healthCandidates += healthFrom(change.optString("status"))
+            }
+        }
+        val detected = healthCandidates
+            .filter { it != ServiceHealth.Unknown }
+            .fold(ServiceHealth.Operational, ::maxHealth)
+        val health = if (detected == ServiceHealth.Operational) {
+            inferIncidentHealth(title, item.optString("type"), item.optString("status"))
+        } else {
+            detected
+        }
         return StatusIncident(
             id = item.opt(idKey)?.toString().orEmpty(),
-            title = displayName(item.optString("title")),
+            title = title,
             status = item.optString("status"),
             description = displayName(item.optString("description")),
             startEpochSecond = item.optLong("start_at_seconds").takeIf { it > 0 },
             closeEpochSecond = item.optLong("close_at_seconds").takeIf { it > 0 },
             affectedComponents = names,
+            health = health,
         )
     }
 
@@ -171,6 +195,17 @@ class StatusRepository(
         val chinese = value.substringBefore("(").trim()
         val english = value.substringAfter("(", "").substringBefore(")").trim()
         return if (chinese.isNotBlank() && english.isNotBlank()) "$chinese / $english" else value
+    }
+
+    private fun inferIncidentHealth(title: String, type: String, status: String): ServiceHealth {
+        val value = "$title $type $status".lowercase()
+        return when {
+            listOf("全面中断", "完全不可用", "服务不可用", "full outage", "unavailable").any { it in value } -> ServiceHealth.FullOutage
+            listOf("部分中断", "部分不可用", "partially", "partial outage").any { it in value } -> ServiceHealth.PartialOutage
+            listOf("性能下降", "性能受损", "degraded", "performance").any { it in value } -> ServiceHealth.Degraded
+            listOf("维护", "maintenance").any { it in value } -> ServiceHealth.Maintenance
+            else -> ServiceHealth.Degraded
+        }
     }
 
     private fun healthFrom(value: String): ServiceHealth = when (value.lowercase()) {

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -36,6 +37,8 @@ import com.deepseek.meter.ui.localization.LocalAppStrings
 import com.deepseek.meter.ui.localization.S
 import com.deepseek.meter.util.formatTime
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
@@ -70,25 +73,25 @@ fun StatusScreen(
         item { OverallStatusCard(status, onRefresh, state.statusLoading) }
         if (status.sections.isNotEmpty() || status.ungroupedComponents.isNotEmpty()) {
             item { SectionTitle(strings[S.components]) }
-            status.ungroupedComponents.forEach { component ->
-                item(key = "component-${component.id}") { ComponentCard(component) }
+            status.ungroupedComponents.forEachIndexed { index, component ->
+                item(key = "ungrouped-$index-${component.id}") { ComponentCard(component) }
             }
-            status.sections.forEach { section ->
-                item(key = "section-${section.id}") { SectionTitle(section.name) }
-                items(section.components, key = { it.id }) { component -> ComponentCard(component) }
+            status.sections.forEachIndexed { sectionIndex, section ->
+                item(key = "section-$sectionIndex-${section.id}") { SectionTitle(section.name) }
+                itemsIndexed(section.components, key = { index, component -> "section-$sectionIndex-$index-${component.id}" }) { _, component -> ComponentCard(component) }
             }
         }
         item { SectionTitle(strings[S.activeIncidents]) }
         if (status.activeIncidents.isEmpty()) {
             item { EmptyState(strings[S.noActiveIncidents]) }
         } else {
-            items(status.activeIncidents, key = { it.id }) { incident -> IncidentCard(incident) }
+            itemsIndexed(status.activeIncidents, key = { index, incident -> "active-$index-${incident.id}" }) { _, incident -> IncidentCard(incident) }
         }
         item { SectionTitle(strings[S.recentIncidents]) }
         if (status.recentIncidents.isEmpty()) {
             item { EmptyState(strings[S.noRecentIncidents]) }
         } else {
-            items(status.recentIncidents, key = { it.id }) { incident -> IncidentCard(incident, compact = true) }
+            itemsIndexed(status.recentIncidents, key = { index, incident -> "recent-$index-${incident.id}" }) { _, incident -> IncidentCard(incident, compact = true) }
         }
     }
 }
@@ -146,10 +149,27 @@ private fun ComponentCard(component: StatusComponent) {
 
 @Composable
 private fun IncidentCard(incident: StatusIncident, compact: Boolean = false) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    val color = healthColor(incident.health)
+    val dateText = incidentDate(incident)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.07f)),
+    ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.size(10.dp).background(color, CircleShape))
+                Text(healthLabel(incident.health), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = color)
+                if (dateText.isNotBlank()) {
+                    Text(
+                        dateText,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             Text(incident.title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
-            Text(incident.status.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.tertiary)
+            Text(incident.status.uppercase(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (!compact && incident.description.isNotBlank()) {
                 Text(incident.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -162,6 +182,12 @@ private fun IncidentCard(incident: StatusIncident, compact: Boolean = false) {
             }
         }
     }
+}
+
+private fun incidentDate(incident: StatusIncident): String {
+    val epoch = incident.startEpochSecond ?: incident.closeEpochSecond ?: return ""
+    return DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
+        .format(Instant.ofEpochSecond(epoch).atZone(ZoneId.systemDefault()))
 }
 
 @Composable
@@ -190,7 +216,8 @@ private fun healthLabel(health: ServiceHealth): String {
 
 private fun healthColor(health: ServiceHealth): Color = when (health) {
     ServiceHealth.Operational -> Color(0xFF15803D)
-    ServiceHealth.Degraded, ServiceHealth.Maintenance -> Color(0xFFB45309)
+    ServiceHealth.Degraded -> Color(0xFFB45309)
+    ServiceHealth.Maintenance -> Color(0xFF0369A1)
     ServiceHealth.PartialOutage -> Color(0xFFC2410C)
     ServiceHealth.FullOutage -> Color(0xFFB91C1C)
     ServiceHealth.Unknown -> Color(0xFF6B7280)

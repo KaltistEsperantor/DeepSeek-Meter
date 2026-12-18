@@ -175,6 +175,7 @@ data class StatusIncident(
     val startEpochSecond: Long?,
     val closeEpochSecond: Long?,
     val affectedComponents: List<String>,
+    val health: ServiceHealth,
 )
 
 data class DeepSeekServiceStatus(
