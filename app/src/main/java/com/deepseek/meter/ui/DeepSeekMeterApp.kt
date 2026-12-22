@@ -2,9 +2,13 @@ package com.deepseek.meter.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Typeface
 import android.os.Build
+import android.provider.Settings
 import android.webkit.CookieManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -32,6 +36,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -40,6 +45,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.Typography
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -52,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -59,6 +66,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -71,6 +79,7 @@ import com.deepseek.meter.ui.login.LoginScreen
 import com.deepseek.meter.ui.models.ModelsScreen
 import com.deepseek.meter.ui.status.StatusScreen
 import com.deepseek.meter.ui.settings.SettingsScreen
+import java.io.File
 
 @Composable
 fun DeepSeekMeterApp(viewModel: MainViewModel = viewModel()) {
@@ -78,7 +87,18 @@ fun DeepSeekMeterApp(viewModel: MainViewModel = viewModel()) {
     val strings = stringsFor(state.settings.languageCode)
     val baseDensity = LocalDensity.current
     val scaledDensity = Density(baseDensity.density, baseDensity.fontScale * state.settings.fontScale)
+    val baseColorScheme = MaterialTheme.colorScheme
+    val baseTypography = MaterialTheme.typography
+    val customFontFamily = remember(state.settings.customFontPath) {
+        state.settings.customFontPath?.let { path ->
+            runCatching { FontFamily(Typeface.createFromFile(File(path))) }.getOrNull()
+        }
+    }
+    val effectiveTypography = remember(baseTypography, customFontFamily) {
+        customFontFamily?.let { baseTypography.withFontFamily(it) } ?: baseTypography
+    }
 
+    MaterialTheme(colorScheme = baseColorScheme, typography = effectiveTypography) {
     CompositionLocalProvider(LocalAppStrings provides strings, LocalDensity provides scaledDensity) {
     when {
         state.checkingSession -> {
@@ -108,6 +128,10 @@ fun DeepSeekMeterApp(viewModel: MainViewModel = viewModel()) {
                 onRefreshStatus = viewModel::refreshStatus,
                 onDismissStatusBanner = viewModel::dismissStatusBanner,
                 onCheckUpdates = { viewModel.checkForUpdates(true) },
+                onStartUpdateDownload = viewModel::startUpdateDownload,
+                onCancelUpdateDownload = viewModel::cancelUpdateDownload,
+                onImportFont = viewModel::importCustomFont,
+                onResetFont = viewModel::resetCustomFont,
                 onDismissUpdate = viewModel::dismissUpdatePrompt,
                 onDismissError = viewModel::clearError,
                 onRefreshIntervalChange = viewModel::setRefreshInterval,
@@ -125,6 +149,7 @@ fun DeepSeekMeterApp(viewModel: MainViewModel = viewModel()) {
         }
     }
     }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -139,6 +164,10 @@ private fun MainScaffold(
     onRefreshStatus: () -> Unit,
     onDismissStatusBanner: () -> Unit,
     onCheckUpdates: () -> Unit,
+    onStartUpdateDownload: () -> Unit,
+    onCancelUpdateDownload: () -> Unit,
+    onImportFont: (android.net.Uri) -> Unit,
+    onResetFont: () -> Unit,
     onDismissUpdate: () -> Unit,
     onDismissError: () -> Unit,
     onRefreshIntervalChange: (Int) -> Unit,
@@ -163,6 +192,10 @@ private fun MainScaffold(
     }
     var pendingTodayAlert by remember { mutableStateOf(false) }
     var pendingLowBalanceAlert by remember { mutableStateOf(false) }
+    var installPermissionHint by remember { mutableStateOf(false) }
+    val fontPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let(onImportFont)
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         notificationPermissionGranted = granted
@@ -194,14 +227,35 @@ private fun MainScaffold(
         UpdateDialog(
             latestVersion = update.latestVersion,
             currentVersion = BuildConfig.VERSION_NAME,
-            onUpdate = {
-                val url = update.apkUrl ?: update.releaseUrl
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
+            downloading = state.updateDownloading,
+            progress = state.updateDownloadProgress,
+            downloadedPath = state.downloadedUpdatePath,
+            error = state.updateDownloadError,
+            installPermissionHint = installPermissionHint,
+            onStartDownload = {
+                installPermissionHint = false
+                onStartUpdateDownload()
+            },
+            onCancelDownload = onCancelUpdateDownload,
+            onInstall = { path ->
+                if (!context.packageManager.canRequestPackageInstalls()) {
+                    installPermissionHint = true
+                    runCatching {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                "package:${context.packageName}".toUri(),
+                            ),
+                        )
+                    }
+                } else if (!launchApkInstall(context, path)) {
+                    installPermissionHint = true
                 }
+            },
+            onLater = {
+                installPermissionHint = false
                 onDismissUpdate()
             },
-            onLater = onDismissUpdate,
         )
     }
 
@@ -308,6 +362,11 @@ private fun MainScaffold(
                 onResetRingColors = onResetRingColors,
                 onLanguageChange = onLanguageChange,
                 onFontScaleChange = onFontScaleChange,
+                customFontPath = state.settings.customFontPath,
+                fontImporting = state.fontImporting,
+                fontMessage = state.fontMessage,
+                onPickFont = { fontPicker.launch(arrayOf("*/*")) },
+                onResetFont = onResetFont,
                 onCheckUpdates = onCheckUpdates,
                 updateChecking = state.updateChecking,
                 updateMessage = state.updateMessage,
@@ -323,26 +382,104 @@ private fun MainScaffold(
 private fun UpdateDialog(
     latestVersion: String,
     currentVersion: String,
-    onUpdate: () -> Unit,
+    downloading: Boolean,
+    progress: Float,
+    downloadedPath: String?,
+    error: String?,
+    installPermissionHint: Boolean,
+    onStartDownload: () -> Unit,
+    onCancelDownload: () -> Unit,
+    onInstall: (String) -> Unit,
     onLater: () -> Unit,
 ) {
     val strings = LocalAppStrings.current
-    AlertDialog(
-        onDismissRequest = onLater,
-        title = { Text(strings[S.updateAvailableTitle]) },
-        text = {
-            Text(
-                strings.format(
-                    S.updateAvailableText,
-                    "0" to latestVersion,
-                    "1" to currentVersion,
-                ),
-            )
-        },
-        confirmButton = { TextButton(onClick = onUpdate) { Text(strings[S.updateNow]) } },
-        dismissButton = { TextButton(onClick = onLater) { Text(strings[S.later]) } },
-    )
+    when {
+        downloading -> AlertDialog(
+            onDismissRequest = onCancelDownload,
+            title = { Text(strings[S.updateAvailableTitle]) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(strings[S.updateDownloading])
+                    LinearProgressIndicator(
+                        progress = { progress.coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text("${(progress.coerceIn(0f, 1f) * 100).toInt()}%", style = MaterialTheme.typography.labelMedium)
+                }
+            },
+            confirmButton = {},
+            dismissButton = { TextButton(onClick = onCancelDownload) { Text(strings[S.cancelDownload]) } },
+        )
+
+        downloadedPath != null -> AlertDialog(
+            onDismissRequest = onLater,
+            title = { Text(strings[S.updateAvailableTitle]) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(strings[S.updateDownloadComplete])
+                    if (installPermissionHint) {
+                        Text(strings[S.installPermissionNeeded], color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { onInstall(downloadedPath) }) { Text(strings[S.installNow]) } },
+            dismissButton = { TextButton(onClick = onLater) { Text(strings[S.later]) } },
+        )
+
+        else -> AlertDialog(
+            onDismissRequest = onLater,
+            title = { Text(strings[S.updateAvailableTitle]) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        strings.format(
+                            S.updateAvailableText,
+                            "0" to latestVersion,
+                            "1" to currentVersion,
+                        ),
+                    )
+                    if (error != null) {
+                        Text(error, color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = onStartDownload) { Text(if (error == null) strings[S.startDownload] else strings[S.retry]) } },
+            dismissButton = { TextButton(onClick = onLater) { Text(strings[S.later]) } },
+        )
+    }
 }
+
+private fun launchApkInstall(context: Context, path: String): Boolean {
+    val file = File(path)
+    if (!file.exists()) return false
+    return runCatching {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val intent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(uri, "application/vnd.android.package-archive")
+            clipData = ClipData.newRawUri("apk", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+    }.isSuccess
+}
+
+private fun Typography.withFontFamily(family: FontFamily): Typography = Typography(
+    displayLarge = displayLarge.copy(fontFamily = family),
+    displayMedium = displayMedium.copy(fontFamily = family),
+    displaySmall = displaySmall.copy(fontFamily = family),
+    headlineLarge = headlineLarge.copy(fontFamily = family),
+    headlineMedium = headlineMedium.copy(fontFamily = family),
+    headlineSmall = headlineSmall.copy(fontFamily = family),
+    titleLarge = titleLarge.copy(fontFamily = family),
+    titleMedium = titleMedium.copy(fontFamily = family),
+    titleSmall = titleSmall.copy(fontFamily = family),
+    bodyLarge = bodyLarge.copy(fontFamily = family),
+    bodyMedium = bodyMedium.copy(fontFamily = family),
+    bodySmall = bodySmall.copy(fontFamily = family),
+    labelLarge = labelLarge.copy(fontFamily = family),
+    labelMedium = labelMedium.copy(fontFamily = family),
+    labelSmall = labelSmall.copy(fontFamily = family),
+)
 
 @Composable
 private fun RowScope.NavigationItem(

@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import java.io.File
 import java.util.Locale
 import com.deepseek.meter.data.model.AppSettings
 import com.deepseek.meter.ui.MainUiState
@@ -66,6 +67,11 @@ fun SettingsScreen(
     onResetRingColors: () -> Unit,
     onLanguageChange: (String) -> Unit,
     onFontScaleChange: (Float) -> Unit,
+    customFontPath: String?,
+    fontImporting: Boolean,
+    fontMessage: String?,
+    onPickFont: () -> Unit,
+    onResetFont: () -> Unit,
     onCheckUpdates: () -> Unit,
     updateChecking: Boolean,
     updateMessage: String?,
@@ -113,6 +119,35 @@ fun SettingsScreen(
                             label = { Text("${(scale * 100).toInt()}%") },
                         )
                     }
+                }
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(strings[S.customFont], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(strings[S.customFontDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    strings.format(
+                        S.customFontActive,
+                        "0" to (customFontPath?.let { File(it).name } ?: strings[S.defaultFont]),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Button(onClick = onPickFont, enabled = !fontImporting) {
+                        Text(if (fontImporting) strings[S.fontImporting] else strings[S.pickFontFile])
+                    }
+                    OutlinedButton(onClick = onResetFont, enabled = customFontPath != null && !fontImporting) {
+                        Text(strings[S.resetCustomFont])
+                    }
+                }
+                if (fontMessage != null) {
+                    Text(fontMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

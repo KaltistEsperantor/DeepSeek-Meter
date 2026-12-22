@@ -1,6 +1,9 @@
 package com.deepseek.meter.ui
 
 import android.app.Application
+import android.graphics.Typeface
+import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.deepseek.meter.data.api.ApiException
@@ -9,6 +12,7 @@ import com.deepseek.meter.data.model.AnnualCostHeatmap
 import com.deepseek.meter.data.model.AppUpdateInfo
 import com.deepseek.meter.data.model.DeepSeekServiceStatus
 import com.deepseek.meter.data.model.DashboardSnapshot
+import com.deepseek.meter.data.repository.ApkDownloader
 import com.deepseek.meter.data.repository.DashboardRepository
 import com.deepseek.meter.data.repository.StatusRepository
 import com.deepseek.meter.data.repository.UpdateChecker
@@ -17,6 +21,8 @@ import com.deepseek.meter.data.store.SettingsStore
 import com.deepseek.meter.notification.NotificationCoordinator
 import com.deepseek.meter.ui.localization.S
 import com.deepseek.meter.ui.localization.stringsFor
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +31,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 import java.security.MessageDigest
 import java.time.Instant
 
@@ -56,6 +65,12 @@ data class MainUiState(
     val annualHeatmap: AnnualCostHeatmap? = null,
     val annualHeatmapLoading: Boolean = false,
     val annualHeatmapError: String? = null,
+    val fontImporting: Boolean = false,
+    val fontMessage: String? = null,
+    val updateDownloading: Boolean = false,
+    val updateDownloadProgress: Float = 0f,
+    val downloadedUpdatePath: String? = null,
+    val updateDownloadError: String? = null,
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -64,6 +79,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val repository = DashboardRepository()
     private val statusRepository = StatusRepository()
     private val updateChecker = UpdateChecker()
+    private val apkDownloader = ApkDownloader(application)
     private val notificationCoordinator = NotificationCoordinator(application, settingsStore)
 
     private val mutableUiState = MutableStateFlow(MainUiState())
@@ -72,6 +88,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private var activeSessionToken: String? = null
     private var rejectedTokenHash: String? = null
     private var refreshLoop: Job? = null
+    private var downloadJob: Job? = null
 
     init {
         observeSession()
@@ -102,6 +119,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     } else {
                         null
                     },
+                    updateDownloading = false,
+                    updateDownloadProgress = 0f,
+                    downloadedUpdatePath = if (update == null) null else mutableUiState.value.downloadedUpdatePath,
+                    updateDownloadError = null,
                 )
             } catch (_: Exception) {
                 val strings = stringsFor(mutableUiState.value.settings.languageCode)
@@ -114,7 +135,115 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun dismissUpdatePrompt() {
-        mutableUiState.value = mutableUiState.value.copy(updateInfo = null)
+        if (mutableUiState.value.updateDownloading) {
+            downloadJob?.cancel()
+            downloadJob = null
+        }
+        mutableUiState.value = mutableUiState.value.copy(
+            updateInfo = null,
+            updateDownloading = false,
+            updateDownloadError = null,
+        )
+    }
+
+    fun startUpdateDownload() {
+        val update = mutableUiState.value.updateInfo ?: return
+        val url = update.apkUrl ?: run {
+            mutableUiState.value = mutableUiState.value.copy(
+                updateDownloadError = stringsFor(mutableUiState.value.settings.languageCode)[S.downloadFailed],
+            )
+            return
+        }
+        downloadJob?.cancel()
+        downloadJob = viewModelScope.launch {
+            mutableUiState.update {
+                it.copy(
+                    updateDownloading = true,
+                    updateDownloadProgress = 0f,
+                    downloadedUpdatePath = null,
+                    updateDownloadError = null,
+                )
+            }
+            try {
+                val file = apkDownloader.download(url, update.latestVersion) { progress ->
+                    mutableUiState.update { it.copy(updateDownloadProgress = progress) }
+                }
+                mutableUiState.update {
+                    it.copy(
+                        updateDownloading = false,
+                        updateDownloadProgress = 1f,
+                        downloadedUpdatePath = file.absolutePath,
+                        updateDownloadError = null,
+                    )
+                }
+            } catch (_: CancellationException) {
+                mutableUiState.update { it.copy(updateDownloading = false, updateDownloadProgress = 0f) }
+            } catch (_: Exception) {
+                mutableUiState.update {
+                    it.copy(
+                        updateDownloading = false,
+                        updateDownloadError = stringsFor(it.settings.languageCode)[S.downloadFailed],
+                    )
+                }
+            }
+        }
+    }
+
+    fun cancelUpdateDownload() {
+        downloadJob?.cancel()
+        downloadJob = null
+        mutableUiState.update { it.copy(updateDownloading = false, updateDownloadProgress = 0f) }
+    }
+
+    fun importCustomFont(uri: Uri) {
+        viewModelScope.launch {
+            val strings = stringsFor(mutableUiState.value.settings.languageCode)
+            mutableUiState.update { it.copy(fontImporting = true, fontMessage = null) }
+            try {
+                val path = withContext(Dispatchers.IO) {
+                    val displayName = contentDisplayName(uri) ?: "custom_font.ttf"
+                    val extension = displayName.substringAfterLast('.', "ttf").lowercase()
+                    if (extension !in listOf("ttf", "otf", "ttc")) {
+                        error("Unsupported font extension")
+                    }
+                    val directory = File(getApplication<Application>().filesDir, "fonts").apply { mkdirs() }
+                    directory.listFiles()?.filter { it.name.startsWith("custom_font.") }?.forEach { it.delete() }
+                    val target = File(directory, "custom_font.$extension")
+                    val input = getApplication<Application>().contentResolver.openInputStream(uri)
+                        ?: error("Cannot open font")
+                    input.use { source -> target.outputStream().use { destination -> source.copyTo(destination) } }
+                    if (target.length() <= 0L) error("Empty font")
+                    try {
+                        Typeface.createFromFile(target)
+                    } catch (error: Exception) {
+                        target.delete()
+                        throw error
+                    }
+                    target.absolutePath
+                }
+                settingsStore.setCustomFontPath(path)
+                mutableUiState.update { it.copy(fontImporting = false, fontMessage = strings[S.fontImported]) }
+            } catch (_: Exception) {
+                mutableUiState.update { it.copy(fontImporting = false, fontMessage = strings[S.fontImportFailed]) }
+            }
+        }
+    }
+
+    fun resetCustomFont() {
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) {
+                File(getApplication<Application>().filesDir, "fonts").listFiles()?.forEach { it.delete() }
+            }
+            settingsStore.setCustomFontPath(null)
+            mutableUiState.update { it.copy(fontMessage = null) }
+        }
+    }
+
+    private fun contentDisplayName(uri: Uri): String? {
+        val resolver = getApplication<Application>().contentResolver
+        return resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
     }
 
     fun loadAnnualHeatmap(force: Boolean = false) {

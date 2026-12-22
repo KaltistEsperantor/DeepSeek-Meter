@@ -56,7 +56,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private enum class CostLineMode { Used, ApiKey, Model }
+private enum class CostLineMode { ApiKey, Model }
 
 private val SERIES_COLORS = listOf(
     Color(0xFF2563EB), Color(0xFF0F766E), Color(0xFF7C3AED), Color(0xFFB45309),
@@ -74,9 +74,8 @@ fun ConsumptionLineCard(
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalAppStrings.current
-    var mode by remember { mutableStateOf(CostLineMode.Used) }
+    var mode by remember { mutableStateOf(CostLineMode.ApiKey) }
     val items = when (mode) {
-        CostLineMode.Used -> listOf(CostBreakdownItem(strings[S.modeUsed], breakdown.total))
         CostLineMode.ApiKey -> breakdown.byApiKey
         CostLineMode.Model -> breakdown.byModel
     }
@@ -93,7 +92,6 @@ fun ConsumptionLineCard(
                 modifier = Modifier.horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                FilterChip(mode == CostLineMode.Used, { mode = CostLineMode.Used }, label = { Text(strings[S.modeUsed]) })
                 FilterChip(mode == CostLineMode.ApiKey, { mode = CostLineMode.ApiKey }, label = { Text(strings[S.byApiKey]) })
                 FilterChip(mode == CostLineMode.Model, { mode = CostLineMode.Model }, label = { Text(strings[S.byModel]) })
             }
@@ -123,8 +121,8 @@ private fun SegmentedCostLine(items: List<CostBreakdownItem>, total: Double, cur
     Canvas(
         modifier = Modifier
             .fillMaxWidth()
-            .height(26.dp)
-            .clip(RoundedCornerShape(13.dp))
+            .height(18.dp)
+            .clip(RoundedCornerShape(9.dp))
             .semantics { contentDescription = description },
     ) {
         if (total <= 0.0 || items.isEmpty()) {

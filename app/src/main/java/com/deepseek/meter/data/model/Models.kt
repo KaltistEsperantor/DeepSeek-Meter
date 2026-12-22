@@ -146,6 +146,7 @@ data class DashboardSnapshot(
 data class AppSettings(
     val languageCode: String = DEFAULT_LANGUAGE_CODE,
     val fontScale: Float = DEFAULT_FONT_SCALE,
+    val customFontPath: String? = null,
     val refreshIntervalSeconds: Int = DEFAULT_REFRESH_SECONDS,
     val todayAlertEnabled: Boolean = false,
     val todayAlertThreshold: Double = 5.0,

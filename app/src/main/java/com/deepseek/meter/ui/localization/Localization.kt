@@ -71,6 +71,12 @@ object S {
     const val heatmapTitle = "heatmapTitle"; const val heatmapDesc = "heatmapDesc"
     const val heatmapLoadFailed = "heatmapLoadFailed"; const val heatmapLess = "heatmapLess"
     const val heatmapMore = "heatmapMore"; const val fontScale = "fontScale"; const val fontScaleDesc = "fontScaleDesc"
+    const val customFont = "customFont"; const val customFontDesc = "customFontDesc"; const val pickFontFile = "pickFontFile"
+    const val resetCustomFont = "resetCustomFont"; const val fontImporting = "fontImporting"; const val fontImported = "fontImported"
+    const val fontImportFailed = "fontImportFailed"; const val customFontActive = "customFontActive"; const val defaultFont = "defaultFont"
+    const val updateDownloading = "updateDownloading"; const val updateDownloadComplete = "updateDownloadComplete"
+    const val downloadFailed = "downloadFailed"; const val installNow = "installNow"; const val startDownload = "startDownload"
+    const val cancelDownload = "cancelDownload"; const val installPermissionNeeded = "installPermissionNeeded"
 }
 
 private val EN = mapOf(
@@ -507,7 +513,7 @@ private val ES_EXTRA = mapOf(
 )
 private val EN_MORE = mapOf(
     S.statusNav to "Status", S.consumptionLineTitle to "Spending distribution",
-    S.consumptionLineDesc to "One thick line segmented by spending share. Switch between used, API key, and model/call type.",
+    S.consumptionLineDesc to "One thick line segmented by spending share. Switch between API key and model/call type.",
     S.modeUsed to "Used", S.heatmapTitle to "Annual spending heatmap",
     S.heatmapDesc to "GitHub-style calendar heatmap for the current year. Deeper blue means higher spending.",
     S.heatmapLoadFailed to "Unable to load annual spending data.", S.heatmapLess to "Less", S.heatmapMore to "More",
@@ -515,7 +521,7 @@ private val EN_MORE = mapOf(
 )
 private val ZH_MORE = mapOf(
     S.statusNav to "状态", S.consumptionLineTitle to "消费分布",
-    S.consumptionLineDesc to "单条粗线按消费占比分段；可切换已使用、API Key、模型调用类型。",
+    S.consumptionLineDesc to "单条粗线按消费占比分段；可切换 API Key 或模型调用类型。",
     S.modeUsed to "已使用", S.heatmapTitle to "年度消费热力图",
     S.heatmapDesc to "GitHub 风格年度日历热力图，蓝色越深表示当日消费越高。",
     S.heatmapLoadFailed to "无法加载年度消费数据。", S.heatmapLess to "少", S.heatmapMore to "多",
@@ -523,7 +529,7 @@ private val ZH_MORE = mapOf(
 )
 private val RU_MORE = mapOf(
     S.statusNav to "Статус", S.consumptionLineTitle to "Распределение расходов",
-    S.consumptionLineDesc to "Одна толстая линия делится по доле расходов: всего, по API-ключу или модели.",
+    S.consumptionLineDesc to "Одна толстая линия делится по доле расходов: по API-ключу или модели.",
     S.modeUsed to "Использовано", S.heatmapTitle to "Годовая тепловая карта расходов",
     S.heatmapDesc to "Календарная карта текущего года: чем темнее синий, тем выше расход.",
     S.heatmapLoadFailed to "Не удалось загрузить годовые расходы.", S.heatmapLess to "Меньше", S.heatmapMore to "Больше",
@@ -531,7 +537,7 @@ private val RU_MORE = mapOf(
 )
 private val JA_MORE = mapOf(
     S.statusNav to "ステータス", S.consumptionLineTitle to "消費内訳",
-    S.consumptionLineDesc to "太い1本の線を消費割合で分割。合計・API Key・モデル別に切り替えられます。",
+    S.consumptionLineDesc to "太い1本の線を消費割合で分割。API Key またはモデル別に切り替えられます。",
     S.modeUsed to "使用済み", S.heatmapTitle to "年間消費ヒートマップ",
     S.heatmapDesc to "今年のカレンダー型ヒートマップ。青が濃いほど消費額が大きい日です。",
     S.heatmapLoadFailed to "年間消費データを読み込めません。", S.heatmapLess to "少", S.heatmapMore to "多",
@@ -539,7 +545,7 @@ private val JA_MORE = mapOf(
 )
 private val KO_MORE = mapOf(
     S.statusNav to "상태", S.consumptionLineTitle to "소비 분포",
-    S.consumptionLineDesc to "하나의 굵은 선을 소비 비율로 나눕니다. 전체·API Key·모델별로 전환할 수 있습니다.",
+    S.consumptionLineDesc to "하나의 굵은 선을 소비 비율로 나눕니다. API Key 또는 모델별로 전환할 수 있습니다.",
     S.modeUsed to "사용액", S.heatmapTitle to "연간 소비 히트맵",
     S.heatmapDesc to "올해의 GitHub 스타일 달력 히트맵입니다. 파란색이 진할수록 소비가 높습니다.",
     S.heatmapLoadFailed to "연간 소비 데이터를 불러올 수 없습니다.", S.heatmapLess to "적음", S.heatmapMore to "많음",
@@ -547,7 +553,7 @@ private val KO_MORE = mapOf(
 )
 private val DE_MORE = mapOf(
     S.statusNav to "Status", S.consumptionLineTitle to "Ausgabenverteilung",
-    S.consumptionLineDesc to "Eine dicke Linie nach Ausgabenanteil. Umschaltbar: gesamt, API-Key oder Modell/Aufruftyp.",
+    S.consumptionLineDesc to "Eine dicke Linie nach Ausgabenanteil. Umschaltbar: API-Key oder Modell/Aufruftyp.",
     S.modeUsed to "Verbraucht", S.heatmapTitle to "Jährliche Ausgaben-Heatmap",
     S.heatmapDesc to "Kalender-Heatmap des Jahres im GitHub-Stil. Dunkleres Blau bedeutet höhere Ausgaben.",
     S.heatmapLoadFailed to "Jahresausgaben konnten nicht geladen werden.", S.heatmapLess to "Weniger", S.heatmapMore to "Mehr",
@@ -555,7 +561,7 @@ private val DE_MORE = mapOf(
 )
 private val IT_MORE = mapOf(
     S.statusNav to "Stato", S.consumptionLineTitle to "Distribuzione spesa",
-    S.consumptionLineDesc to "Una linea spessa divisa per quota di spesa. Cambia tra totale, API key e modello/tipo chiamata.",
+    S.consumptionLineDesc to "Una linea spessa divisa per quota di spesa. Cambia tra API key e modello/tipo chiamata.",
     S.modeUsed to "Usato", S.heatmapTitle to "Mappa termica annuale delle spese",
     S.heatmapDesc to "Calendario termico dell'anno in stile GitHub. Blu più scuro indica spese maggiori.",
     S.heatmapLoadFailed to "Impossibile caricare le spese annuali.", S.heatmapLess to "Meno", S.heatmapMore to "Più",
@@ -563,11 +569,84 @@ private val IT_MORE = mapOf(
 )
 private val ES_MORE = mapOf(
     S.statusNav to "Estado", S.consumptionLineTitle to "Distribución del gasto",
-    S.consumptionLineDesc to "Una linea gruesa dividida por porcentaje de gasto. Cambia entre total, API key y modelo/tipo de llamada.",
+    S.consumptionLineDesc to "Una linea gruesa dividida por porcentaje de gasto. Cambia entre API key y modelo/tipo de llamada.",
     S.modeUsed to "Usado", S.heatmapTitle to "Mapa de calor anual del gasto",
     S.heatmapDesc to "Calendario de calor del año estilo GitHub. Azul más oscuro significa mayor gasto.",
     S.heatmapLoadFailed to "No se pudieron cargar los gastos anuales.", S.heatmapLess to "Menos", S.heatmapMore to "Más",
     S.fontScale to "Tamaño global de fuente", S.fontScaleDesc to "Escala el texto de toda la app y las notificaciones."
+)
+private val EN_PLUS = mapOf(
+    S.customFont to "Custom app font", S.customFontDesc to "Choose a TTF/OTF/TTC font file. It is copied into the app-generated fonts folder and applied throughout the app.",
+    S.pickFontFile to "Choose font file", S.resetCustomFont to "Restore default font", S.fontImporting to "Importing font…",
+    S.fontImported to "Font imported and applied globally.", S.fontImportFailed to "Font import failed. Please choose a valid TTF/OTF/TTC font.",
+    S.customFontActive to "Current font: {0}", S.defaultFont to "Default font",
+    S.updateDownloading to "Downloading update…", S.updateDownloadComplete to "Download complete. Install now?",
+    S.downloadFailed to "Update download failed. Please try again.", S.installNow to "Install now",
+    S.startDownload to "Download and install", S.cancelDownload to "Cancel",
+    S.installPermissionNeeded to "Allow this app to install unknown apps in system settings, then return and tap Install again."
+)
+private val ZH_PLUS = mapOf(
+    S.customFont to "全局自定义字体", S.customFontDesc to "选择 TTF、OTF 或 TTC 字体文件，应用会将其复制到内置 fonts 文件夹并全局应用。",
+    S.pickFontFile to "选择字体文件", S.resetCustomFont to "恢复默认字体", S.fontImporting to "正在导入字体…",
+    S.fontImported to "字体已导入并全局应用。", S.fontImportFailed to "字体导入失败，请确认文件为有效的 TTF/OTF/TTC 字体。",
+    S.customFontActive to "当前字体：{0}", S.defaultFont to "默认字体",
+    S.updateDownloading to "正在下载更新…", S.updateDownloadComplete to "下载完成，是否立即安装？",
+    S.downloadFailed to "更新下载失败，请重试。", S.installNow to "立即安装", S.startDownload to "下载并安装",
+    S.cancelDownload to "取消", S.installPermissionNeeded to "请在系统设置中允许本应用安装未知应用，然后返回再次点击安装。"
+)
+private val RU_PLUS = mapOf(
+    S.customFont to "Пользовательский шрифт", S.customFontDesc to "Выберите файл TTF/OTF/TTC. Он копируется во встроенную папку fonts и применяется во всём приложении.",
+    S.pickFontFile to "Выбрать файл шрифта", S.resetCustomFont to "Вернуть стандартный шрифт", S.fontImporting to "Импорт шрифта…",
+    S.fontImported to "Шрифт импортирован и применён.", S.fontImportFailed to "Не удалось импортировать шрифт. Выберите корректный TTF/OTF/TTC.",
+    S.customFontActive to "Текущий шрифт: {0}", S.defaultFont to "Стандартный шрифт",
+    S.updateDownloading to "Загрузка обновления…", S.updateDownloadComplete to "Загрузка завершена. Установить сейчас?",
+    S.downloadFailed to "Не удалось загрузить обновление.", S.installNow to "Установить", S.startDownload to "Скачать и установить",
+    S.cancelDownload to "Отмена", S.installPermissionNeeded to "Разрешите установку неизвестных приложений в настройках, затем вернитесь и нажмите «Установить» снова."
+)
+private val JA_PLUS = mapOf(
+    S.customFont to "アプリ全体のカスタムフォント", S.customFontDesc to "TTF/OTF/TTC フォントを選択すると、アプリ内の fonts フォルダーにコピーされ全体に適用されます。",
+    S.pickFontFile to "フォントファイルを選択", S.resetCustomFont to "既定フォントに戻す", S.fontImporting to "フォントを読み込み中…",
+    S.fontImported to "フォントを読み込み、全体に適用しました。", S.fontImportFailed to "フォントを読み込めません。有効な TTF/OTF/TTC を選択してください。",
+    S.customFontActive to "現在のフォント：{0}", S.defaultFont to "既定フォント",
+    S.updateDownloading to "アップデートをダウンロード中…", S.updateDownloadComplete to "ダウンロード完了。今すぐインストールしますか？",
+    S.downloadFailed to "アップデートのダウンロードに失敗しました。", S.installNow to "今すぐインストール", S.startDownload to "ダウンロードしてインストール",
+    S.cancelDownload to "キャンセル", S.installPermissionNeeded to "設定で不明なアプリのインストールを許可し、戻って再度インストールをタップしてください。"
+)
+private val KO_PLUS = mapOf(
+    S.customFont to "전체 사용자 지정 글꼴", S.customFontDesc to "TTF/OTF/TTC 파일을 선택하면 앱 내 fonts 폴더로 복사되어 전체에 적용됩니다.",
+    S.pickFontFile to "글꼴 파일 선택", S.resetCustomFont to "기본 글꼴 복원", S.fontImporting to "글꼴 가져오는 중…",
+    S.fontImported to "글꼴을 가져와 전체에 적용했습니다.", S.fontImportFailed to "글꼴을 가져올 수 없습니다. 올바른 TTF/OTF/TTC 파일을 선택하세요.",
+    S.customFontActive to "현재 글꼴: {0}", S.defaultFont to "기본 글꼴",
+    S.updateDownloading to "업데이트 다운로드 중…", S.updateDownloadComplete to "다운로드 완료. 지금 설치할까요?",
+    S.downloadFailed to "업데이트 다운로드에 실패했습니다.", S.installNow to "지금 설치", S.startDownload to "다운로드 및 설치",
+    S.cancelDownload to "취소", S.installPermissionNeeded to "설정에서 알 수 없는 앱 설치를 허용한 뒤 돌아와 다시 설치를 누르세요."
+)
+private val DE_PLUS = mapOf(
+    S.customFont to "Eigene App-Schriftart", S.customFontDesc to "Wähle eine TTF/OTF/TTC-Datei. Sie wird in den app-eigenen fonts-Ordner kopiert und überall angewendet.",
+    S.pickFontFile to "Schriftdatei wählen", S.resetCustomFont to "Standardschrift wiederherstellen", S.fontImporting to "Schrift wird importiert…",
+    S.fontImported to "Schrift importiert und global angewendet.", S.fontImportFailed to "Import fehlgeschlagen. Bitte eine gültige TTF/OTF/TTC-Datei wählen.",
+    S.customFontActive to "Aktuelle Schrift: {0}", S.defaultFont to "Standardschrift",
+    S.updateDownloading to "Update wird heruntergeladen…", S.updateDownloadComplete to "Download abgeschlossen. Jetzt installieren?",
+    S.downloadFailed to "Update-Download fehlgeschlagen.", S.installNow to "Jetzt installieren", S.startDownload to "Herunterladen und installieren",
+    S.cancelDownload to "Abbrechen", S.installPermissionNeeded to "Erlaube in den Einstellungen die Installation unbekannter Apps und tippe danach erneut auf Installieren."
+)
+private val IT_PLUS = mapOf(
+    S.customFont to "Font personalizzato dell'app", S.customFontDesc to "Scegli un file TTF/OTF/TTC. Viene copiato nella cartella interna fonts e applicato a tutta l'app.",
+    S.pickFontFile to "Scegli file font", S.resetCustomFont to "Ripristina font predefinito", S.fontImporting to "Importazione font…",
+    S.fontImported to "Font importato e applicato ovunque.", S.fontImportFailed to "Importazione non riuscita. Scegli un file TTF/OTF/TTC valido.",
+    S.customFontActive to "Font attuale: {0}", S.defaultFont to "Font predefinito",
+    S.updateDownloading to "Download aggiornamento…", S.updateDownloadComplete to "Download completato. Installare ora?",
+    S.downloadFailed to "Download aggiornamento non riuscito.", S.installNow to "Installa ora", S.startDownload to "Scarica e installa",
+    S.cancelDownload to "Annulla", S.installPermissionNeeded to "Consenti l'installazione di app sconosciute nelle impostazioni, poi torna e premi di nuovo Installa."
+)
+private val ES_PLUS = mapOf(
+    S.customFont to "Fuente personalizada de la app", S.customFontDesc to "Elige un archivo TTF/OTF/TTC. Se copiará a la carpeta interna fonts y se aplicará en toda la app.",
+    S.pickFontFile to "Elegir archivo de fuente", S.resetCustomFont to "Restaurar fuente predeterminada", S.fontImporting to "Importando fuente…",
+    S.fontImported to "Fuente importada y aplicada globalmente.", S.fontImportFailed to "Error al importar. Elige un archivo TTF/OTF/TTC válido.",
+    S.customFontActive to "Fuente actual: {0}", S.defaultFont to "Fuente predeterminada",
+    S.updateDownloading to "Descargando actualización…", S.updateDownloadComplete to "Descarga completada. ¿Instalar ahora?",
+    S.downloadFailed to "Error al descargar la actualización.", S.installNow to "Instalar ahora", S.startDownload to "Descargar e instalar",
+    S.cancelDownload to "Cancelar", S.installPermissionNeeded to "Permite instalar apps desconocidas en Ajustes, vuelve y pulsa Instalar de nuevo."
 )
 class AppStrings(private val values: Map<String, String>) {
     operator fun get(key: String): String = values[key] ?: EN[key] ?: key
@@ -580,14 +659,14 @@ class AppStrings(private val values: Map<String, String>) {
 }
 
 fun stringsFor(code: String): AppStrings = when (code.lowercase()) {
-    "zh" -> AppStrings(ZH + ZH_EXTRA + ZH_MORE)
-    "ru" -> AppStrings(RU + RU_EXTRA + RU_MORE)
-    "ja" -> AppStrings(JA + JA_EXTRA + JA_MORE)
-    "ko" -> AppStrings(KO + KO_EXTRA + KO_MORE)
-    "de" -> AppStrings(DE + DE_EXTRA + DE_MORE)
-    "it" -> AppStrings(IT + IT_EXTRA + IT_MORE)
-    "es" -> AppStrings(ES + ES_EXTRA + ES_MORE)
-    else -> AppStrings(EN + EN_EXTRA + EN_MORE)
+    "zh" -> AppStrings(ZH + ZH_EXTRA + ZH_MORE + ZH_PLUS)
+    "ru" -> AppStrings(RU + RU_EXTRA + RU_MORE + RU_PLUS)
+    "ja" -> AppStrings(JA + JA_EXTRA + JA_MORE + JA_PLUS)
+    "ko" -> AppStrings(KO + KO_EXTRA + KO_MORE + KO_PLUS)
+    "de" -> AppStrings(DE + DE_EXTRA + DE_MORE + DE_PLUS)
+    "it" -> AppStrings(IT + IT_EXTRA + IT_MORE + IT_PLUS)
+    "es" -> AppStrings(ES + ES_EXTRA + ES_MORE + ES_PLUS)
+    else -> AppStrings(EN + EN_EXTRA + EN_MORE + EN_PLUS)
 }
 
 val LocalAppStrings = staticCompositionLocalOf { AppStrings(EN) }

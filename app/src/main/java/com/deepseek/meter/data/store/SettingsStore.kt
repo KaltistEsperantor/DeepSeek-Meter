@@ -28,6 +28,7 @@ class SettingsStore(private val context: Context) {
             AppSettings(
                 languageCode = preferences[LANGUAGE_CODE] ?: AppSettings.DEFAULT_LANGUAGE_CODE,
                 fontScale = preferences[FONT_SCALE] ?: AppSettings.DEFAULT_FONT_SCALE,
+                customFontPath = preferences[CUSTOM_FONT_PATH],
                 refreshIntervalSeconds = preferences[REFRESH_SECONDS] ?: AppSettings.DEFAULT_REFRESH_SECONDS,
                 todayAlertEnabled = preferences[TODAY_ALERT_ENABLED] ?: false,
                 todayAlertThreshold = preferences[TODAY_ALERT_THRESHOLD] ?: 5.0,
@@ -50,6 +51,12 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setFontScale(scale: Float) {
         context.settingsDataStore.edit { it[FONT_SCALE] = scale.coerceIn(0.8f, 1.5f) }
+    }
+
+    suspend fun setCustomFontPath(path: String?) {
+        context.settingsDataStore.edit { preferences ->
+            if (path == null) preferences.remove(CUSTOM_FONT_PATH) else preferences[CUSTOM_FONT_PATH] = path
+        }
     }
 
     suspend fun setRefreshInterval(seconds: Int) {
@@ -108,6 +115,7 @@ class SettingsStore(private val context: Context) {
     private companion object {
         val LANGUAGE_CODE = stringPreferencesKey("language_code")
         val FONT_SCALE = floatPreferencesKey("font_scale")
+        val CUSTOM_FONT_PATH = stringPreferencesKey("custom_font_path")
         val REFRESH_SECONDS = intPreferencesKey("refresh_seconds")
         val TODAY_ALERT_ENABLED = booleanPreferencesKey("today_alert_enabled")
         val TODAY_ALERT_THRESHOLD = doublePreferencesKey("today_alert_threshold")
