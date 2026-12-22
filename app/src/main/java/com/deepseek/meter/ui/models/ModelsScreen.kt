@@ -17,6 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -33,6 +34,7 @@ import com.deepseek.meter.util.formatToken
 fun ModelsScreen(
     state: MainUiState,
     onLogin: () -> Unit,
+    onLoadAnnualHeatmap: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalAppStrings.current
@@ -68,6 +70,12 @@ fun ModelsScreen(
         return
     }
 
+    LaunchedEffect(state.isLoggedIn, snapshot.primaryCurrency, state.annualHeatmap?.year) {
+        if (state.isLoggedIn && state.annualHeatmap == null && !state.annualHeatmapLoading) {
+            onLoadAnnualHeatmap(false)
+        }
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
@@ -83,6 +91,8 @@ fun ModelsScreen(
                 )
             }
         }
+        item { ConsumptionLineCard(snapshot.consumptionBreakdown) }
+        item { AnnualHeatmapCard(state = state, onLoad = onLoadAnnualHeatmap) }
         if (snapshot.models.isEmpty()) {
             item { EmptyModelsCard() }
         } else {

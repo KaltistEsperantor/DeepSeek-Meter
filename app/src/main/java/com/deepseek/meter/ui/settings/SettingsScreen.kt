@@ -3,6 +3,7 @@ package com.deepseek.meter.ui.settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -63,6 +65,7 @@ fun SettingsScreen(
     onRingTodayColorChange: (Long) -> Unit,
     onResetRingColors: () -> Unit,
     onLanguageChange: (String) -> Unit,
+    onFontScaleChange: (Float) -> Unit,
     onCheckUpdates: () -> Unit,
     updateChecking: Boolean,
     updateMessage: String?,
@@ -89,6 +92,28 @@ fun SettingsScreen(
                 Text(strings[S.language], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(strings[S.languageDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 LanguageSelector(selectedCode = settings.languageCode, onSelected = onLanguageChange)
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(strings[S.fontScale], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text(strings[S.fontScaleDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    AppSettings.fontScaleOptions.forEach { scale ->
+                        FilterChip(
+                            selected = kotlin.math.abs(settings.fontScale - scale) < 0.01f,
+                            onClick = { onFontScaleChange(scale) },
+                            label = { Text("${(scale * 100).toInt()}%") },
+                        )
+                    }
+                }
             }
         }
 

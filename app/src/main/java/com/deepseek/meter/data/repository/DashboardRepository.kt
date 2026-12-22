@@ -2,11 +2,15 @@ package com.deepseek.meter.data.repository
 
 import com.deepseek.meter.data.api.DeepSeekApi
 import com.deepseek.meter.data.model.AccountSummary
+import com.deepseek.meter.data.model.AnnualCostHeatmap
+import com.deepseek.meter.data.model.CostBreakdownItem
 import com.deepseek.meter.data.model.CostRecord
 import com.deepseek.meter.data.model.CostTrendPoint
 import com.deepseek.meter.data.model.CurrencyBalance
+import com.deepseek.meter.data.model.DailyCostPoint
 import com.deepseek.meter.data.model.DashboardSnapshot
 import com.deepseek.meter.data.model.ModelUsage
+import com.deepseek.meter.data.model.MonthlyConsumptionBreakdown
 import com.deepseek.meter.data.model.MoneyAmount
 import com.deepseek.meter.data.model.TokenStats
 import com.deepseek.meter.data.model.TrendPoint
@@ -111,8 +115,65 @@ class DashboardRepository(
             models = buildModels(usageRecords, costRecords, primaryCurrency),
             trend = buildTrend(usageRecords, zoneId, today),
             costTrend = buildCostTrend(costRecords, primaryCurrency, zoneId, today),
+            consumptionBreakdown = buildConsumptionBreakdown(costRecords, primaryCurrency),
             totalAvailableTokenEstimation = summary.totalAvailableTokenEstimation,
             lastUpdated = Instant.now(),
+        )
+    }
+
+    suspend fun loadAnnualCostHeatmap(
+        token: String,
+        currency: String,
+        year: Int = LocalDate.now().year,
+    ): AnnualCostHeatmap = coroutineScope {
+        val zoneId = ZoneId.systemDefault()
+        val today = LocalDate.now(zoneId)
+        val lastMonth = if (year == today.year) today.monthValue else 12
+        val timezoneOffset = zoneId.rules.getOffset(Instant.now()).totalSeconds
+        val months = (1..lastMonth).toList()
+        val records = mutableListOf<CostRecord>()
+        for (chunk in months.chunked(4)) {
+            val batch = chunk.map { month ->
+                async {
+                    val start = LocalDate.of(year, month, 1).atStartOfDay(zoneId).toEpochSecond()
+                    val endDate = if (year == today.year && month == lastMonth) today.plusDays(1) else LocalDate.of(year, month, 1).plusMonths(1)
+                    val end = endDate.atStartOfDay(zoneId).toEpochSecond()
+                    api.fetchCosts(token, start, end, timezoneOffset)
+                }
+            }
+            batch.forEach { records += it.await() }
+        }
+        val byDay = mutableMapOf<LocalDate, Double>()
+        records.filter { it.currency == currency }.forEach { record ->
+            val date = record.localDate(zoneId)
+            if (date.year == year) byDay[date] = byDay.getOrDefault(date, 0.0) + record.cost
+        }
+        val endDate = if (year == today.year) today else LocalDate.of(year, 12, 31)
+        val days = generateSequence(LocalDate.of(year, 1, 1)) { it.plusDays(1) }
+            .takeWhile { !it.isAfter(endDate) }
+            .map { DailyCostPoint(it, byDay.getOrDefault(it, 0.0)) }
+            .toList()
+        AnnualCostHeatmap(year, currency, days, Instant.now())
+    }
+
+    private fun buildConsumptionBreakdown(
+        costRecords: List<CostRecord>,
+        currency: String,
+    ): MonthlyConsumptionBreakdown {
+        val apiKeys = mutableMapOf<String, Double>()
+        val models = mutableMapOf<String, Double>()
+        costRecords.filter { it.currency == currency }.forEach { record ->
+            val key = record.apiKeyName?.takeIf { it.isNotBlank() }
+                ?: record.apiKeyId.takeIf { it.isNotBlank() }
+                ?: "untitled"
+            apiKeys[key] = apiKeys.getOrDefault(key, 0.0) + record.cost
+            models[record.model] = models.getOrDefault(record.model, 0.0) + record.cost
+        }
+        return MonthlyConsumptionBreakdown(
+            currency = currency,
+            total = costRecords.filter { it.currency == currency }.sumOf { it.cost },
+            byApiKey = apiKeys.map { CostBreakdownItem(it.key, it.value) }.sortedByDescending { it.amount },
+            byModel = models.map { CostBreakdownItem(it.key, it.value) }.sortedByDescending { it.amount },
         )
     }
 

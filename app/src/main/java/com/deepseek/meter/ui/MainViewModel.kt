@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.deepseek.meter.data.api.ApiException
 import com.deepseek.meter.data.model.AppSettings
+import com.deepseek.meter.data.model.AnnualCostHeatmap
 import com.deepseek.meter.data.model.AppUpdateInfo
 import com.deepseek.meter.data.model.DeepSeekServiceStatus
 import com.deepseek.meter.data.model.DashboardSnapshot
@@ -52,6 +53,9 @@ data class MainUiState(
     val updateInfo: AppUpdateInfo? = null,
     val updateChecking: Boolean = false,
     val updateMessage: String? = null,
+    val annualHeatmap: AnnualCostHeatmap? = null,
+    val annualHeatmapLoading: Boolean = false,
+    val annualHeatmapError: String? = null,
 )
 
 class MainViewModel(application: Application) : AndroidViewModel(application) {
@@ -111,6 +115,32 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun dismissUpdatePrompt() {
         mutableUiState.value = mutableUiState.value.copy(updateInfo = null)
+    }
+
+    fun loadAnnualHeatmap(force: Boolean = false) {
+        val token = activeSessionToken ?: return
+        val currency = mutableUiState.value.dashboard?.primaryCurrency ?: return
+        val current = mutableUiState.value.annualHeatmap
+        val year = java.time.LocalDate.now().year
+        if (!force && current != null && current.year == year && current.currency == currency) return
+        if (mutableUiState.value.annualHeatmapLoading) return
+        viewModelScope.launch {
+            mutableUiState.value = mutableUiState.value.copy(annualHeatmapLoading = true, annualHeatmapError = null)
+            try {
+                val heatmap = repository.loadAnnualCostHeatmap(token, currency, year)
+                mutableUiState.value = mutableUiState.value.copy(
+                    annualHeatmap = heatmap,
+                    annualHeatmapLoading = false,
+                    annualHeatmapError = null,
+                )
+            } catch (_: Exception) {
+                val strings = stringsFor(mutableUiState.value.settings.languageCode)
+                mutableUiState.value = mutableUiState.value.copy(
+                    annualHeatmapLoading = false,
+                    annualHeatmapError = strings[S.heatmapLoadFailed],
+                )
+            }
+        }
     }
 
     private fun startStatusPolling() {
@@ -214,6 +244,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 authenticating = false,
                 errorMessage = null,
                 lastUpdated = null,
+                annualHeatmap = null,
+                annualHeatmapLoading = false,
+                annualHeatmapError = null,
             )
         }
     }
@@ -224,6 +257,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun setLanguageCode(code: String) {
         viewModelScope.launch { settingsStore.setLanguageCode(code) }
+    }
+
+    fun setFontScale(scale: Float) {
+        viewModelScope.launch { settingsStore.setFontScale(scale) }
     }
 
     fun setRefreshInterval(seconds: Int) {

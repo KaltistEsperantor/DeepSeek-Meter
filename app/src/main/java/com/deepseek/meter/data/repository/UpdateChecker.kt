@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit
 
 class UpdateChecker(
     private val client: OkHttpClient = defaultClient(),
-    private val releasesUrl: String = "https://api.github.com/repos/CAFEMDDSTEM/DeepSeek-Meter/releases/latest",
+    private val releasesUrl: String = "https://api.github.com/repos/KaltistEsperantor/DeepSeek-Meter/releases/latest",
 ) {
     suspend fun latestUpdate(currentVersion: String): AppUpdateInfo? = withContext(Dispatchers.IO) {
         val request = Request.Builder()

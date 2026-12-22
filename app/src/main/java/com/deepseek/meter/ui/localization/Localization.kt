@@ -66,6 +66,11 @@ object S {
     const val updateAvailableText = "updateAvailableText"; const val updateNow = "updateNow"
     const val later = "later"; const val versionLabel = "versionLabel"
     const val updateCheckFailed = "updateCheckFailed"
+    const val statusNav = "statusNav"; const val consumptionLineTitle = "consumptionLineTitle"
+    const val consumptionLineDesc = "consumptionLineDesc"; const val modeUsed = "modeUsed"
+    const val heatmapTitle = "heatmapTitle"; const val heatmapDesc = "heatmapDesc"
+    const val heatmapLoadFailed = "heatmapLoadFailed"; const val heatmapLess = "heatmapLess"
+    const val heatmapMore = "heatmapMore"; const val fontScale = "fontScale"; const val fontScaleDesc = "fontScaleDesc"
 }
 
 private val EN = mapOf(
@@ -500,6 +505,70 @@ private val ES_EXTRA = mapOf(
     S.updateAvailableText to "La versión {0} está disponible. Versión actual: {1}.", S.updateNow to "Actualizar ahora", S.later to "Más tarde",
     S.versionLabel to "Versión {0}", S.updateCheckFailed to "No se pudieron buscar actualizaciones."
 )
+private val EN_MORE = mapOf(
+    S.statusNav to "Status", S.consumptionLineTitle to "Spending distribution",
+    S.consumptionLineDesc to "One thick line segmented by spending share. Switch between used, API key, and model/call type.",
+    S.modeUsed to "Used", S.heatmapTitle to "Annual spending heatmap",
+    S.heatmapDesc to "GitHub-style calendar heatmap for the current year. Deeper blue means higher spending.",
+    S.heatmapLoadFailed to "Unable to load annual spending data.", S.heatmapLess to "Less", S.heatmapMore to "More",
+    S.fontScale to "Global font size", S.fontScaleDesc to "Scale text throughout the app and notifications."
+)
+private val ZH_MORE = mapOf(
+    S.statusNav to "状态", S.consumptionLineTitle to "消费分布",
+    S.consumptionLineDesc to "单条粗线按消费占比分段；可切换已使用、API Key、模型调用类型。",
+    S.modeUsed to "已使用", S.heatmapTitle to "年度消费热力图",
+    S.heatmapDesc to "GitHub 风格年度日历热力图，蓝色越深表示当日消费越高。",
+    S.heatmapLoadFailed to "无法加载年度消费数据。", S.heatmapLess to "少", S.heatmapMore to "多",
+    S.fontScale to "全局字体大小", S.fontScaleDesc to "统一调整整个应用和通知的文字大小。"
+)
+private val RU_MORE = mapOf(
+    S.statusNav to "Статус", S.consumptionLineTitle to "Распределение расходов",
+    S.consumptionLineDesc to "Одна толстая линия делится по доле расходов: всего, по API-ключу или модели.",
+    S.modeUsed to "Использовано", S.heatmapTitle to "Годовая тепловая карта расходов",
+    S.heatmapDesc to "Календарная карта текущего года: чем темнее синий, тем выше расход.",
+    S.heatmapLoadFailed to "Не удалось загрузить годовые расходы.", S.heatmapLess to "Меньше", S.heatmapMore to "Больше",
+    S.fontScale to "Общий размер шрифта", S.fontScaleDesc to "Масштабирует текст во всём приложении и уведомлениях."
+)
+private val JA_MORE = mapOf(
+    S.statusNav to "ステータス", S.consumptionLineTitle to "消費内訳",
+    S.consumptionLineDesc to "太い1本の線を消費割合で分割。合計・API Key・モデル別に切り替えられます。",
+    S.modeUsed to "使用済み", S.heatmapTitle to "年間消費ヒートマップ",
+    S.heatmapDesc to "今年のカレンダー型ヒートマップ。青が濃いほど消費額が大きい日です。",
+    S.heatmapLoadFailed to "年間消費データを読み込めません。", S.heatmapLess to "少", S.heatmapMore to "多",
+    S.fontScale to "全体の文字サイズ", S.fontScaleDesc to "アプリと通知の文字をまとめて拡大・縮小します。"
+)
+private val KO_MORE = mapOf(
+    S.statusNav to "상태", S.consumptionLineTitle to "소비 분포",
+    S.consumptionLineDesc to "하나의 굵은 선을 소비 비율로 나눕니다. 전체·API Key·모델별로 전환할 수 있습니다.",
+    S.modeUsed to "사용액", S.heatmapTitle to "연간 소비 히트맵",
+    S.heatmapDesc to "올해의 GitHub 스타일 달력 히트맵입니다. 파란색이 진할수록 소비가 높습니다.",
+    S.heatmapLoadFailed to "연간 소비 데이터를 불러올 수 없습니다.", S.heatmapLess to "적음", S.heatmapMore to "많음",
+    S.fontScale to "전체 글자 크기", S.fontScaleDesc to "앱과 알림의 글자 크기를 함께 조정합니다."
+)
+private val DE_MORE = mapOf(
+    S.statusNav to "Status", S.consumptionLineTitle to "Ausgabenverteilung",
+    S.consumptionLineDesc to "Eine dicke Linie nach Ausgabenanteil. Umschaltbar: gesamt, API-Key oder Modell/Aufruftyp.",
+    S.modeUsed to "Verbraucht", S.heatmapTitle to "Jährliche Ausgaben-Heatmap",
+    S.heatmapDesc to "Kalender-Heatmap des Jahres im GitHub-Stil. Dunkleres Blau bedeutet höhere Ausgaben.",
+    S.heatmapLoadFailed to "Jahresausgaben konnten nicht geladen werden.", S.heatmapLess to "Weniger", S.heatmapMore to "Mehr",
+    S.fontScale to "Globale Schriftgröße", S.fontScaleDesc to "Skaliert Text in der gesamten App und in Benachrichtigungen."
+)
+private val IT_MORE = mapOf(
+    S.statusNav to "Stato", S.consumptionLineTitle to "Distribuzione spesa",
+    S.consumptionLineDesc to "Una linea spessa divisa per quota di spesa. Cambia tra totale, API key e modello/tipo chiamata.",
+    S.modeUsed to "Usato", S.heatmapTitle to "Mappa termica annuale delle spese",
+    S.heatmapDesc to "Calendario termico dell'anno in stile GitHub. Blu più scuro indica spese maggiori.",
+    S.heatmapLoadFailed to "Impossibile caricare le spese annuali.", S.heatmapLess to "Meno", S.heatmapMore to "Più",
+    S.fontScale to "Dimensione testo globale", S.fontScaleDesc to "Ridimensiona il testo in app e notifiche."
+)
+private val ES_MORE = mapOf(
+    S.statusNav to "Estado", S.consumptionLineTitle to "Distribución del gasto",
+    S.consumptionLineDesc to "Una linea gruesa dividida por porcentaje de gasto. Cambia entre total, API key y modelo/tipo de llamada.",
+    S.modeUsed to "Usado", S.heatmapTitle to "Mapa de calor anual del gasto",
+    S.heatmapDesc to "Calendario de calor del año estilo GitHub. Azul más oscuro significa mayor gasto.",
+    S.heatmapLoadFailed to "No se pudieron cargar los gastos anuales.", S.heatmapLess to "Menos", S.heatmapMore to "Más",
+    S.fontScale to "Tamaño global de fuente", S.fontScaleDesc to "Escala el texto de toda la app y las notificaciones."
+)
 class AppStrings(private val values: Map<String, String>) {
     operator fun get(key: String): String = values[key] ?: EN[key] ?: key
 
@@ -511,14 +580,14 @@ class AppStrings(private val values: Map<String, String>) {
 }
 
 fun stringsFor(code: String): AppStrings = when (code.lowercase()) {
-    "zh" -> AppStrings(ZH + ZH_EXTRA)
-    "ru" -> AppStrings(RU + RU_EXTRA)
-    "ja" -> AppStrings(JA + JA_EXTRA)
-    "ko" -> AppStrings(KO + KO_EXTRA)
-    "de" -> AppStrings(DE + DE_EXTRA)
-    "it" -> AppStrings(IT + IT_EXTRA)
-    "es" -> AppStrings(ES + ES_EXTRA)
-    else -> AppStrings(EN + EN_EXTRA)
+    "zh" -> AppStrings(ZH + ZH_EXTRA + ZH_MORE)
+    "ru" -> AppStrings(RU + RU_EXTRA + RU_MORE)
+    "ja" -> AppStrings(JA + JA_EXTRA + JA_MORE)
+    "ko" -> AppStrings(KO + KO_EXTRA + KO_MORE)
+    "de" -> AppStrings(DE + DE_EXTRA + DE_MORE)
+    "it" -> AppStrings(IT + IT_EXTRA + IT_MORE)
+    "es" -> AppStrings(ES + ES_EXTRA + ES_MORE)
+    else -> AppStrings(EN + EN_EXTRA + EN_MORE)
 }
 
 val LocalAppStrings = staticCompositionLocalOf { AppStrings(EN) }

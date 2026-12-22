@@ -104,16 +104,24 @@ private fun OverallStatusCard(status: DeepSeekServiceStatus, onRefresh: () -> Un
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = color.copy(alpha = 0.10f)),
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(12.dp).background(color, CircleShape))
-                Text(healthLabel(status.overall), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Box(Modifier.size(12.dp).background(color, CircleShape))
+                    Text(healthLabel(status.overall), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = color)
+                }
+                Text(
+                    strings.format(S.lastChecked, "0" to formatTime(status.lastUpdated)),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Text(
-                strings.format(S.lastChecked, "0" to formatTime(status.lastUpdated)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
             Button(onClick = onRefresh, enabled = !loading) {
                 Text(if (loading) strings[S.refreshing] else strings[S.refresh])
             }

@@ -82,6 +82,30 @@ data class TrendPoint(
     val totalTokens: Long = inputTokens + outputTokens
 }
 
+data class CostBreakdownItem(
+    val label: String,
+    val amount: Double,
+)
+
+data class MonthlyConsumptionBreakdown(
+    val currency: String,
+    val total: Double,
+    val byApiKey: List<CostBreakdownItem>,
+    val byModel: List<CostBreakdownItem>,
+)
+
+data class DailyCostPoint(
+    val date: LocalDate,
+    val amount: Double,
+)
+
+data class AnnualCostHeatmap(
+    val year: Int,
+    val currency: String,
+    val days: List<DailyCostPoint>,
+    val lastUpdated: Instant,
+)
+
 data class CostTrendPoint(
     val date: LocalDate,
     val byApiKey: Map<String, Double>,
@@ -111,6 +135,7 @@ data class DashboardSnapshot(
     val models: List<ModelUsage>,
     val trend: List<TrendPoint>,
     val costTrend: List<CostTrendPoint>,
+    val consumptionBreakdown: MonthlyConsumptionBreakdown,
     val totalAvailableTokenEstimation: Long?,
     val lastUpdated: Instant,
 ) {
@@ -120,6 +145,7 @@ data class DashboardSnapshot(
 
 data class AppSettings(
     val languageCode: String = DEFAULT_LANGUAGE_CODE,
+    val fontScale: Float = DEFAULT_FONT_SCALE,
     val refreshIntervalSeconds: Int = DEFAULT_REFRESH_SECONDS,
     val todayAlertEnabled: Boolean = false,
     val todayAlertThreshold: Double = 5.0,
@@ -134,12 +160,14 @@ data class AppSettings(
 ) {
     companion object {
         const val DEFAULT_LANGUAGE_CODE = "zh"
+        const val DEFAULT_FONT_SCALE = 1.0f
         const val DEFAULT_REFRESH_SECONDS = 60
         const val DEFAULT_RING_RECHARGE_COLOR = 0xFF0F766EL
         const val DEFAULT_RING_BONUS_COLOR = 0xFF7C3AEDL
         const val DEFAULT_RING_USED_COLOR = 0xFFB45309L
         const val DEFAULT_RING_TODAY_COLOR = 0xFFC2410CL
         val refreshOptions = listOf(0, 15, 30, 60, 300, 600)
+        val fontScaleOptions = listOf(0.9f, 1.0f, 1.15f, 1.3f)
     }
 }
 

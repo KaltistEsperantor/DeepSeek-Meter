@@ -51,7 +51,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.window.Dialog
@@ -74,8 +76,10 @@ import com.deepseek.meter.ui.settings.SettingsScreen
 fun DeepSeekMeterApp(viewModel: MainViewModel = viewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val strings = stringsFor(state.settings.languageCode)
+    val baseDensity = LocalDensity.current
+    val scaledDensity = Density(baseDensity.density, baseDensity.fontScale * state.settings.fontScale)
 
-    CompositionLocalProvider(LocalAppStrings provides strings) {
+    CompositionLocalProvider(LocalAppStrings provides strings, LocalDensity provides scaledDensity) {
     when {
         state.checkingSession -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -99,6 +103,8 @@ fun DeepSeekMeterApp(viewModel: MainViewModel = viewModel()) {
                 onRefresh = viewModel::refresh,
                 onLogin = viewModel::openLogin,
                 onLanguageChange = viewModel::setLanguageCode,
+                onFontScaleChange = viewModel::setFontScale,
+                onLoadAnnualHeatmap = viewModel::loadAnnualHeatmap,
                 onRefreshStatus = viewModel::refreshStatus,
                 onDismissStatusBanner = viewModel::dismissStatusBanner,
                 onCheckUpdates = { viewModel.checkForUpdates(true) },
@@ -128,6 +134,8 @@ private fun MainScaffold(
     onRefresh: () -> Unit,
     onLogin: () -> Unit,
     onLanguageChange: (String) -> Unit,
+    onFontScaleChange: (Float) -> Unit,
+    onLoadAnnualHeatmap: (Boolean) -> Unit,
     onRefreshStatus: () -> Unit,
     onDismissStatusBanner: () -> Unit,
     onCheckUpdates: () -> Unit,
@@ -243,7 +251,7 @@ private fun MainScaffold(
                 )
                 NavigationItem(
                     selected = section == AppSection.Status,
-                    label = strings[S.statusPage],
+                    label = strings[S.statusNav],
                     icon = { Icon(Icons.Outlined.Cloud, contentDescription = null) },
                     onClick = { sectionName = AppSection.Status.name },
                 )
@@ -271,6 +279,7 @@ private fun MainScaffold(
             AppSection.Models -> ModelsScreen(
                 state = state,
                 onLogin = onLogin,
+                onLoadAnnualHeatmap = onLoadAnnualHeatmap,
                 modifier = Modifier.padding(innerPadding),
             )
 
@@ -298,6 +307,7 @@ private fun MainScaffold(
                 onRingTodayColorChange = onRingTodayColorChange,
                 onResetRingColors = onResetRingColors,
                 onLanguageChange = onLanguageChange,
+                onFontScaleChange = onFontScaleChange,
                 onCheckUpdates = onCheckUpdates,
                 updateChecking = state.updateChecking,
                 updateMessage = state.updateMessage,

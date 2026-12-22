@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
@@ -26,6 +27,7 @@ class SettingsStore(private val context: Context) {
         .map { preferences ->
             AppSettings(
                 languageCode = preferences[LANGUAGE_CODE] ?: AppSettings.DEFAULT_LANGUAGE_CODE,
+                fontScale = preferences[FONT_SCALE] ?: AppSettings.DEFAULT_FONT_SCALE,
                 refreshIntervalSeconds = preferences[REFRESH_SECONDS] ?: AppSettings.DEFAULT_REFRESH_SECONDS,
                 todayAlertEnabled = preferences[TODAY_ALERT_ENABLED] ?: false,
                 todayAlertThreshold = preferences[TODAY_ALERT_THRESHOLD] ?: 5.0,
@@ -44,6 +46,10 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setLanguageCode(code: String) {
         context.settingsDataStore.edit { it[LANGUAGE_CODE] = code }
+    }
+
+    suspend fun setFontScale(scale: Float) {
+        context.settingsDataStore.edit { it[FONT_SCALE] = scale.coerceIn(0.8f, 1.5f) }
     }
 
     suspend fun setRefreshInterval(seconds: Int) {
@@ -101,6 +107,7 @@ class SettingsStore(private val context: Context) {
 
     private companion object {
         val LANGUAGE_CODE = stringPreferencesKey("language_code")
+        val FONT_SCALE = floatPreferencesKey("font_scale")
         val REFRESH_SECONDS = intPreferencesKey("refresh_seconds")
         val TODAY_ALERT_ENABLED = booleanPreferencesKey("today_alert_enabled")
         val TODAY_ALERT_THRESHOLD = doublePreferencesKey("today_alert_threshold")
