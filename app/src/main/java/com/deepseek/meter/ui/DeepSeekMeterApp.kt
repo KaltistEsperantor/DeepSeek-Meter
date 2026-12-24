@@ -78,6 +78,7 @@ import com.deepseek.meter.ui.localization.stringsFor
 import com.deepseek.meter.ui.login.LoginScreen
 import com.deepseek.meter.ui.models.ModelsScreen
 import com.deepseek.meter.ui.status.StatusScreen
+import com.deepseek.meter.util.AppLinks
 import com.deepseek.meter.ui.settings.SettingsScreen
 import java.io.File
 
@@ -370,6 +371,9 @@ private fun MainScaffold(
                 onCheckUpdates = onCheckUpdates,
                 updateChecking = state.updateChecking,
                 updateMessage = state.updateMessage,
+                onOpenGitHub = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, AppLinks.GITHUB_REPO.toUri())) }
+                },
                 onLogin = onLogin,
                 onLogout = onLogout,
                 modifier = Modifier.padding(innerPadding),

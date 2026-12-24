@@ -1,6 +1,7 @@
 package com.deepseek.meter.data.repository
 
 import com.deepseek.meter.data.model.AppUpdateInfo
+import com.deepseek.meter.util.AppLinks
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -11,7 +12,7 @@ import java.util.concurrent.TimeUnit
 
 class UpdateChecker(
     private val client: OkHttpClient = defaultClient(),
-    private val releasesUrl: String = "https://api.github.com/repos/KaltistEsperantor/DeepSeek-Meter/releases/latest",
+    private val releasesUrl: String = AppLinks.GITHUB_RELEASES_API,
 ) {
     suspend fun latestUpdate(currentVersion: String): AppUpdateInfo? = withContext(Dispatchers.IO) {
         val request = Request.Builder()

@@ -1,5 +1,7 @@
 # DeepSeek Meter
 
+项目地址：https://github.com/KaltsitEsperantor/DeepSeek-Meter
+
 仅面向 Android 的 DeepSeek Token / 费用监控 App。技术栈为 Kotlin、Jetpack Compose、Material 3、ViewModel、StateFlow、Coroutines、DataStore 和 Android WebView。
 
 ## 构建
@@ -47,6 +49,10 @@ APK 输出：
 - 模型统计：按官方返回的 `model` 动态聚合，并按主币种费用、Token 用量排序。
 - 趋势：当前月份每天一个数据点；输入拆分为缓存未命中和 Cache Hit，输出单独显示。
 - 消费金额趋势：使用官方 cost 接口的 API Key、模型维度和每日费用，支持按 API Key、模型/调用类型、以及 API Key × 模型组合堆叠查看。
+
+## 设置页面
+
+设置按“通用 / 显示 / 通知 / 关于”分类：通用包含语言、自动刷新和登录安全；显示包含全局字体大小、自定义字体和环形图颜色；通知包含消费预警与低余额提醒；关于包含版本、更新检查和 GitHub 仓库入口。
 
 ## 模型页面可视化
 

@@ -77,6 +77,10 @@ object S {
     const val updateDownloading = "updateDownloading"; const val updateDownloadComplete = "updateDownloadComplete"
     const val downloadFailed = "downloadFailed"; const val installNow = "installNow"; const val startDownload = "startDownload"
     const val cancelDownload = "cancelDownload"; const val installPermissionNeeded = "installPermissionNeeded"
+    const val settingsGeneral = "settingsGeneral"; const val settingsDisplay = "settingsDisplay"
+    const val settingsNotifications = "settingsNotifications"; const val settingsAbout = "settingsAbout"
+    const val githubRepository = "githubRepository"; const val githubRepositoryDesc = "githubRepositoryDesc"
+    const val openGitHub = "openGitHub"
 }
 
 private val EN = mapOf(
@@ -648,6 +652,38 @@ private val ES_PLUS = mapOf(
     S.downloadFailed to "Error al descargar la actualización.", S.installNow to "Instalar ahora", S.startDownload to "Descargar e instalar",
     S.cancelDownload to "Cancelar", S.installPermissionNeeded to "Permite instalar apps desconocidas en Ajustes, vuelve y pulsa Instalar de nuevo."
 )
+private val EN_CATS = mapOf(
+    S.settingsGeneral to "General", S.settingsDisplay to "Display", S.settingsNotifications to "Notifications", S.settingsAbout to "About",
+    S.githubRepository to "GitHub repository", S.githubRepositoryDesc to "Open the project repository in a browser.", S.openGitHub to "Open GitHub repository"
+)
+private val ZH_CATS = mapOf(
+    S.settingsGeneral to "通用", S.settingsDisplay to "显示", S.settingsNotifications to "通知", S.settingsAbout to "关于",
+    S.githubRepository to "GitHub 仓库", S.githubRepositoryDesc to "在浏览器中打开项目仓库。", S.openGitHub to "打开 GitHub 仓库"
+)
+private val RU_CATS = mapOf(
+    S.settingsGeneral to "Основные", S.settingsDisplay to "Отображение", S.settingsNotifications to "Уведомления", S.settingsAbout to "О программе",
+    S.githubRepository to "Репозиторий GitHub", S.githubRepositoryDesc to "Открыть репозиторий проекта в браузере.", S.openGitHub to "Открыть GitHub"
+)
+private val JA_CATS = mapOf(
+    S.settingsGeneral to "一般", S.settingsDisplay to "表示", S.settingsNotifications to "通知", S.settingsAbout to "このアプリについて",
+    S.githubRepository to "GitHub リポジトリ", S.githubRepositoryDesc to "ブラウザでプロジェクトのリポジトリを開きます。", S.openGitHub to "GitHub リポジトリを開く"
+)
+private val KO_CATS = mapOf(
+    S.settingsGeneral to "일반", S.settingsDisplay to "화면", S.settingsNotifications to "알림", S.settingsAbout to "정보",
+    S.githubRepository to "GitHub 저장소", S.githubRepositoryDesc to "브라우저에서 프로젝트 저장소를 엽니다.", S.openGitHub to "GitHub 저장소 열기"
+)
+private val DE_CATS = mapOf(
+    S.settingsGeneral to "Allgemein", S.settingsDisplay to "Anzeige", S.settingsNotifications to "Benachrichtigungen", S.settingsAbout to "Über",
+    S.githubRepository to "GitHub-Repository", S.githubRepositoryDesc to "Öffnet das Projekt-Repository im Browser.", S.openGitHub to "GitHub-Repository öffnen"
+)
+private val IT_CATS = mapOf(
+    S.settingsGeneral to "Generali", S.settingsDisplay to "Visualizzazione", S.settingsNotifications to "Notifiche", S.settingsAbout to "Informazioni",
+    S.githubRepository to "Repository GitHub", S.githubRepositoryDesc to "Apre il repository del progetto nel browser.", S.openGitHub to "Apri repository GitHub"
+)
+private val ES_CATS = mapOf(
+    S.settingsGeneral to "General", S.settingsDisplay to "Pantalla", S.settingsNotifications to "Notificaciones", S.settingsAbout to "Acerca de",
+    S.githubRepository to "Repositorio de GitHub", S.githubRepositoryDesc to "Abre el repositorio del proyecto en el navegador.", S.openGitHub to "Abrir repositorio de GitHub"
+)
 class AppStrings(private val values: Map<String, String>) {
     operator fun get(key: String): String = values[key] ?: EN[key] ?: key
 
@@ -659,14 +695,14 @@ class AppStrings(private val values: Map<String, String>) {
 }
 
 fun stringsFor(code: String): AppStrings = when (code.lowercase()) {
-    "zh" -> AppStrings(ZH + ZH_EXTRA + ZH_MORE + ZH_PLUS)
-    "ru" -> AppStrings(RU + RU_EXTRA + RU_MORE + RU_PLUS)
-    "ja" -> AppStrings(JA + JA_EXTRA + JA_MORE + JA_PLUS)
-    "ko" -> AppStrings(KO + KO_EXTRA + KO_MORE + KO_PLUS)
-    "de" -> AppStrings(DE + DE_EXTRA + DE_MORE + DE_PLUS)
-    "it" -> AppStrings(IT + IT_EXTRA + IT_MORE + IT_PLUS)
-    "es" -> AppStrings(ES + ES_EXTRA + ES_MORE + ES_PLUS)
-    else -> AppStrings(EN + EN_EXTRA + EN_MORE + EN_PLUS)
+    "zh" -> AppStrings(ZH + ZH_EXTRA + ZH_MORE + ZH_PLUS + ZH_CATS)
+    "ru" -> AppStrings(RU + RU_EXTRA + RU_MORE + RU_PLUS + RU_CATS)
+    "ja" -> AppStrings(JA + JA_EXTRA + JA_MORE + JA_PLUS + JA_CATS)
+    "ko" -> AppStrings(KO + KO_EXTRA + KO_MORE + KO_PLUS + KO_CATS)
+    "de" -> AppStrings(DE + DE_EXTRA + DE_MORE + DE_PLUS + DE_CATS)
+    "it" -> AppStrings(IT + IT_EXTRA + IT_MORE + IT_PLUS + IT_CATS)
+    "es" -> AppStrings(ES + ES_EXTRA + ES_MORE + ES_PLUS + ES_CATS)
+    else -> AppStrings(EN + EN_EXTRA + EN_MORE + EN_PLUS + EN_CATS)
 }
 
 val LocalAppStrings = staticCompositionLocalOf { AppStrings(EN) }
