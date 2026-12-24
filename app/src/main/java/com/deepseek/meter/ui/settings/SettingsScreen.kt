@@ -1,5 +1,6 @@
 package com.deepseek.meter.ui.settings
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,13 +9,16 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -41,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.deepseek.meter.BuildConfig
 import com.deepseek.meter.data.model.AppSettings
@@ -55,7 +60,20 @@ import com.deepseek.meter.util.formatAmount
 import java.io.File
 import java.util.Locale
 
-private enum class SettingsCategory { General, Display, Notifications, About }
+private enum class SettingsPage {
+    Language,
+    AutoRefresh,
+    FontScale,
+    CustomFont,
+    RingColors,
+    TodayAlert,
+    LowBalanceAlert,
+    NotificationPermission,
+    Security,
+    Updates,
+    GitHub,
+    AboutApp,
+}
 
 @Composable
 fun SettingsScreen(
@@ -82,273 +100,365 @@ fun SettingsScreen(
     updateChecking: Boolean,
     updateMessage: String?,
     onOpenGitHub: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
     onLogin: () -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalAppStrings.current
-    var categoryName by rememberSaveable { mutableStateOf(SettingsCategory.General.name) }
-    val category = SettingsCategory.valueOf(categoryName)
+    var pageName by rememberSaveable { mutableStateOf<String?>(null) }
+    val page = pageName?.let(SettingsPage::valueOf)
+    BackHandler(enabled = page != null) { pageName = null }
 
-    Column(modifier = modifier.fillMaxSize()) {
+    if (page == null) {
+        SettingsListPage(
+            strings = strings,
+            onOpen = { pageName = it.name },
+            modifier = modifier,
+        )
+    } else {
+        SettingsDetailPage(
+            page = page,
+            state = state,
+            strings = strings,
+            notificationPermissionGranted = notificationPermissionGranted,
+            onBack = { pageName = null },
+            onRefreshIntervalChange = onRefreshIntervalChange,
+            onTodayAlertEnabledChange = onTodayAlertEnabledChange,
+            onTodayAlertThresholdChange = onTodayAlertThresholdChange,
+            onLowBalanceAlertEnabledChange = onLowBalanceAlertEnabledChange,
+            onLowBalanceThresholdChange = onLowBalanceThresholdChange,
+            onRingRechargeColorChange = onRingRechargeColorChange,
+            onRingBonusColorChange = onRingBonusColorChange,
+            onRingUsedColorChange = onRingUsedColorChange,
+            onRingTodayColorChange = onRingTodayColorChange,
+            onResetRingColors = onResetRingColors,
+            onLanguageChange = onLanguageChange,
+            onFontScaleChange = onFontScaleChange,
+            customFontPath = customFontPath,
+            fontImporting = fontImporting,
+            fontMessage = fontMessage,
+            onPickFont = onPickFont,
+            onResetFont = onResetFont,
+            onCheckUpdates = onCheckUpdates,
+            updateChecking = updateChecking,
+            updateMessage = updateMessage,
+            onOpenGitHub = onOpenGitHub,
+            onRequestNotificationPermission = onRequestNotificationPermission,
+            onLogin = onLogin,
+            onLogout = onLogout,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun SettingsListPage(
+    strings: AppStrings,
+    onOpen: (SettingsPage) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 28.dp),
+    ) {
         Text(
             strings[S.settings],
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
         )
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            SettingsCategory.entries.forEach { item ->
-                FilterChip(
-                    selected = category == item,
-                    onClick = { categoryName = item.name },
-                    label = { Text(categoryLabel(item, strings)) },
-                )
-            }
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
-        ) {
-            when (category) {
-                SettingsCategory.General -> GeneralSettings(
-                    state = state,
-                    onLanguageChange = onLanguageChange,
-                    onRefreshIntervalChange = onRefreshIntervalChange,
-                    onLogin = onLogin,
-                    onLogout = onLogout,
-                )
-                SettingsCategory.Display -> DisplaySettings(
-                    state = state,
-                    onFontScaleChange = onFontScaleChange,
-                    customFontPath = customFontPath,
-                    fontImporting = fontImporting,
-                    fontMessage = fontMessage,
-                    onPickFont = onPickFont,
-                    onResetFont = onResetFont,
-                    onRingRechargeColorChange = onRingRechargeColorChange,
-                    onRingBonusColorChange = onRingBonusColorChange,
-                    onRingUsedColorChange = onRingUsedColorChange,
-                    onRingTodayColorChange = onRingTodayColorChange,
-                    onResetRingColors = onResetRingColors,
-                )
-                SettingsCategory.Notifications -> NotificationSettings(
-                    state = state,
-                    notificationPermissionGranted = notificationPermissionGranted,
-                    onTodayAlertEnabledChange = onTodayAlertEnabledChange,
-                    onTodayAlertThresholdChange = onTodayAlertThresholdChange,
-                    onLowBalanceAlertEnabledChange = onLowBalanceAlertEnabledChange,
-                    onLowBalanceThresholdChange = onLowBalanceThresholdChange,
-                )
-                SettingsCategory.About -> AboutSettings(
-                    state = state,
-                    onCheckUpdates = onCheckUpdates,
-                    updateChecking = updateChecking,
-                    updateMessage = updateMessage,
-                    onOpenGitHub = onOpenGitHub,
-                )
-            }
-        }
+
+        SettingsGroup(
+            title = strings[S.settingsGroupBasics],
+            items = listOf(
+                strings[S.language] to { onOpen(SettingsPage.Language) },
+                strings[S.autoRefresh] to { onOpen(SettingsPage.AutoRefresh) },
+                strings[S.fontScale] to { onOpen(SettingsPage.FontScale) },
+            ),
+        )
+
+        SettingsGroup(
+            title = strings[S.settingsGroupDisplayAlerts],
+            items = listOf(
+                strings[S.customFont] to { onOpen(SettingsPage.CustomFont) },
+                strings[S.ringColors] to { onOpen(SettingsPage.RingColors) },
+                strings[S.todayAlert] to { onOpen(SettingsPage.TodayAlert) },
+                strings[S.lowBalanceAlert] to { onOpen(SettingsPage.LowBalanceAlert) },
+                strings[S.notificationPermissionItem] to { onOpen(SettingsPage.NotificationPermission) },
+            ),
+        )
+
+        SettingsGroup(
+            title = strings[S.settingsGroupAccountAbout],
+            items = listOf(
+                strings[S.security] to { onOpen(SettingsPage.Security) },
+                strings[S.checkUpdates] to { onOpen(SettingsPage.Updates) },
+                strings[S.githubRepository] to { onOpen(SettingsPage.GitHub) },
+                strings[S.aboutApp] to { onOpen(SettingsPage.AboutApp) },
+            ),
+        )
     }
 }
 
-private fun categoryLabel(category: SettingsCategory, strings: AppStrings): String = when (category) {
-    SettingsCategory.General -> strings[S.settingsGeneral]
-    SettingsCategory.Display -> strings[S.settingsDisplay]
-    SettingsCategory.Notifications -> strings[S.settingsNotifications]
-    SettingsCategory.About -> strings[S.settingsAbout]
-}
-
 @Composable
-private fun GeneralSettings(
-    state: MainUiState,
-    onLanguageChange: (String) -> Unit,
-    onRefreshIntervalChange: (Int) -> Unit,
-    onLogin: () -> Unit,
-    onLogout: () -> Unit,
+private fun SettingsGroup(
+    title: String,
+    items: List<Pair<String, () -> Unit>>,
 ) {
-    val strings = LocalAppStrings.current
-    val settings = state.settings
-    SettingsCard {
-        Text(strings[S.language], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(strings[S.languageDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        LanguageSelector(selectedCode = settings.languageCode, onSelected = onLanguageChange)
-    }
-    SettingsCard {
-        Text(strings[S.autoRefresh], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(strings[S.autoRefreshDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        RefreshIntervalSelector(
-            selectedSeconds = settings.refreshIntervalSeconds,
-            strings = strings,
-            onSelected = onRefreshIntervalChange,
-        )
-    }
-    SettingsCard {
-        Text(strings[S.security], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(
-            if (state.isLoggedIn) strings[S.sessionLoggedIn] else strings[S.sessionLoggedOut],
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        HorizontalDivider()
-        if (state.isLoggedIn) {
-            Button(onClick = onLogout, modifier = Modifier.fillMaxWidth()) { Text(strings[S.logout]) }
-        } else {
-            Button(onClick = onLogin, modifier = Modifier.fillMaxWidth()) { Text(strings[S.loginDeepSeek]) }
+    Text(
+        title,
+        modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 8.dp),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column {
+            items.forEachIndexed { index, (label, onClick) ->
+                if (index > 0) {
+                    HorizontalDivider(modifier = Modifier.padding(start = 16.dp))
+                }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onClick)
+                        .padding(horizontal = 16.dp, vertical = 16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        label,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        ">",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun DisplaySettings(
+private fun SettingsDetailPage(
+    page: SettingsPage,
     state: MainUiState,
+    strings: AppStrings,
+    notificationPermissionGranted: Boolean,
+    onBack: () -> Unit,
+    onRefreshIntervalChange: (Int) -> Unit,
+    onTodayAlertEnabledChange: (Boolean) -> Unit,
+    onTodayAlertThresholdChange: (Double) -> Unit,
+    onLowBalanceAlertEnabledChange: (Boolean) -> Unit,
+    onLowBalanceThresholdChange: (Double) -> Unit,
+    onRingRechargeColorChange: (Long) -> Unit,
+    onRingBonusColorChange: (Long) -> Unit,
+    onRingUsedColorChange: (Long) -> Unit,
+    onRingTodayColorChange: (Long) -> Unit,
+    onResetRingColors: () -> Unit,
+    onLanguageChange: (String) -> Unit,
     onFontScaleChange: (Float) -> Unit,
     customFontPath: String?,
     fontImporting: Boolean,
     fontMessage: String?,
     onPickFont: () -> Unit,
     onResetFont: () -> Unit,
-    onRingRechargeColorChange: (Long) -> Unit,
-    onRingBonusColorChange: (Long) -> Unit,
-    onRingUsedColorChange: (Long) -> Unit,
-    onRingTodayColorChange: (Long) -> Unit,
-    onResetRingColors: () -> Unit,
-) {
-    val strings = LocalAppStrings.current
-    val settings = state.settings
-    SettingsCard {
-        Text(strings[S.fontScale], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(strings[S.fontScaleDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            AppSettings.fontScaleOptions.forEach { scale ->
-                FilterChip(
-                    selected = kotlin.math.abs(settings.fontScale - scale) < 0.01f,
-                    onClick = { onFontScaleChange(scale) },
-                    label = { Text("${(scale * 100).toInt()}%") },
-                )
-            }
-        }
-    }
-    SettingsCard {
-        Text(strings[S.customFont], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(strings[S.customFontDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            strings.format(S.customFontActive, "0" to (customFontPath?.let { File(it).name } ?: strings[S.defaultFont])),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Button(onClick = onPickFont, enabled = !fontImporting, modifier = Modifier.fillMaxWidth()) {
-            Text(if (fontImporting) strings[S.fontImporting] else strings[S.pickFontFile])
-        }
-        OutlinedButton(onClick = onResetFont, enabled = customFontPath != null && !fontImporting, modifier = Modifier.fillMaxWidth()) {
-            Text(strings[S.resetCustomFont])
-        }
-        if (fontMessage != null) {
-            Text(fontMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
-    SettingsCard {
-        Text(strings[S.ringColors], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(strings[S.ringColorsDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        RingColorSetting(strings[S.rechargeBalance], settings.ringRechargeColor, onRingRechargeColorChange)
-        RingColorSetting(strings[S.bonusBalance], settings.ringBonusColor, onRingBonusColorChange)
-        RingColorSetting(strings[S.used], settings.ringUsedColor, onRingUsedColorChange)
-        RingColorSetting(strings[S.todayUsage], settings.ringTodayColor, onRingTodayColorChange)
-        TextButton(onClick = onResetRingColors) { Text(strings[S.resetColors]) }
-    }
-}
-
-@Composable
-private fun NotificationSettings(
-    state: MainUiState,
-    notificationPermissionGranted: Boolean,
-    onTodayAlertEnabledChange: (Boolean) -> Unit,
-    onTodayAlertThresholdChange: (Double) -> Unit,
-    onLowBalanceAlertEnabledChange: (Boolean) -> Unit,
-    onLowBalanceThresholdChange: (Double) -> Unit,
-) {
-    val strings = LocalAppStrings.current
-    val settings = state.settings
-    val currency = state.dashboard?.primaryCurrency ?: "CNY"
-    if (!notificationPermissionGranted) {
-        SettingsCard {
-            Text(strings[S.notificationPermission], style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
-        }
-    }
-    SettingsCard {
-        Text(strings[S.todayAlert], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        SwitchRow(strings[S.enableTodayAlert], settings.todayAlertEnabled, onTodayAlertEnabledChange)
-        ThresholdInput(
-            label = strings.format(S.todayThreshold, "0" to currency),
-            value = settings.todayAlertThreshold,
-            onValueChange = onTodayAlertThresholdChange,
-        )
-        Text(strings[S.oncePerDay], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    SettingsCard {
-        Text(strings[S.lowBalanceAlert], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        SwitchRow(strings[S.enableLowBalance], settings.lowBalanceAlertEnabled, onLowBalanceAlertEnabledChange)
-        ThresholdInput(
-            label = strings.format(S.lowThreshold, "0" to currency),
-            value = settings.lowBalanceThreshold,
-            onValueChange = onLowBalanceThresholdChange,
-        )
-        Text(strings[S.lowBalanceDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-    Text(
-        strings.format(S.thresholdNote, "0" to currency),
-        style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-@Composable
-private fun AboutSettings(
-    state: MainUiState,
     onCheckUpdates: () -> Unit,
     updateChecking: Boolean,
     updateMessage: String?,
     onOpenGitHub: () -> Unit,
+    onRequestNotificationPermission: () -> Unit,
+    onLogin: () -> Unit,
+    onLogout: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    val strings = LocalAppStrings.current
-    SettingsCard {
-        Text(strings[S.appName], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(
-            strings.format(S.versionLabel, "0" to BuildConfig.VERSION_NAME),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Button(onClick = onCheckUpdates, enabled = !updateChecking) {
-            Text(if (updateChecking) strings[S.checkingUpdate] else strings[S.checkUpdates])
+    val settings = state.settings
+    val currency = state.dashboard?.primaryCurrency ?: "CNY"
+    Column(modifier = modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            TextButton(onClick = onBack) { Text("← ${strings[S.back]}") }
+            Text(
+                pageTitle(page, strings),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
-        if (updateMessage != null) {
-            Text(updateMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            when (page) {
+                SettingsPage.Language -> SettingsCard {
+                    Text(strings[S.languageDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    LanguageSelector(settings.languageCode, onLanguageChange)
+                }
+                SettingsPage.AutoRefresh -> SettingsCard {
+                    Text(strings[S.autoRefreshDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    RefreshIntervalSelector(settings.refreshIntervalSeconds, strings, onRefreshIntervalChange)
+                }
+                SettingsPage.FontScale -> SettingsCard {
+                    Text(strings[S.fontScaleDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        AppSettings.fontScaleOptions.forEach { scale ->
+                            FilterChip(
+                                selected = kotlin.math.abs(settings.fontScale - scale) < 0.01f,
+                                onClick = { onFontScaleChange(scale) },
+                                label = { Text("${(scale * 100).toInt()}%") },
+                            )
+                        }
+                    }
+                }
+                SettingsPage.CustomFont -> SettingsCard {
+                    Text(strings[S.customFontDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        strings.format(S.customFontActive, "0" to (customFontPath?.let { File(it).name } ?: strings[S.defaultFont])),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Button(onClick = onPickFont, enabled = !fontImporting, modifier = Modifier.fillMaxWidth()) {
+                        Text(if (fontImporting) strings[S.fontImporting] else strings[S.pickFontFile])
+                    }
+                    OutlinedButton(onClick = onResetFont, enabled = customFontPath != null && !fontImporting, modifier = Modifier.fillMaxWidth()) {
+                        Text(strings[S.resetCustomFont])
+                    }
+                    if (fontMessage != null) {
+                        Text(fontMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                SettingsPage.RingColors -> SettingsCard {
+                    Text(strings[S.ringColorsDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    RingColorSetting(strings[S.rechargeBalance], settings.ringRechargeColor, onRingRechargeColorChange)
+                    RingColorSetting(strings[S.bonusBalance], settings.ringBonusColor, onRingBonusColorChange)
+                    RingColorSetting(strings[S.used], settings.ringUsedColor, onRingUsedColorChange)
+                    RingColorSetting(strings[S.todayUsage], settings.ringTodayColor, onRingTodayColorChange)
+                    TextButton(onClick = onResetRingColors) { Text(strings[S.resetColors]) }
+                }
+                SettingsPage.TodayAlert -> SettingsCard {
+                    SwitchRow(strings[S.enableTodayAlert], settings.todayAlertEnabled, onTodayAlertEnabledChange)
+                    ThresholdInput(
+                        strings.format(S.todayThreshold, "0" to currency),
+                        settings.todayAlertThreshold,
+                        onTodayAlertThresholdChange,
+                    )
+                    if (!notificationPermissionGranted) {
+                        Text(strings[S.notificationPermission], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    }
+                    Text(strings[S.oncePerDay], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                SettingsPage.LowBalanceAlert -> SettingsCard {
+                    SwitchRow(strings[S.enableLowBalance], settings.lowBalanceAlertEnabled, onLowBalanceAlertEnabledChange)
+                    ThresholdInput(
+                        strings.format(S.lowThreshold, "0" to currency),
+                        settings.lowBalanceThreshold,
+                        onLowBalanceThresholdChange,
+                    )
+                    Text(strings[S.lowBalanceDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                SettingsPage.NotificationPermission -> SettingsCard {
+                    Text(
+                        "${strings[S.notificationPermissionItem]}: ${if (notificationPermissionGranted) strings[S.permissionGranted] else strings[S.permissionNotGranted]}",
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(strings[S.notificationPermission], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Button(onClick = onRequestNotificationPermission, modifier = Modifier.fillMaxWidth()) {
+                        Text(strings[S.openNotificationSettings])
+                    }
+                }
+                SettingsPage.Security -> SettingsCard {
+                    Text(
+                        if (state.isLoggedIn) strings[S.sessionLoggedIn] else strings[S.sessionLoggedOut],
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    HorizontalDivider()
+                    if (state.isLoggedIn) {
+                        Button(onClick = onLogout, modifier = Modifier.fillMaxWidth()) { Text(strings[S.logout]) }
+                    } else {
+                        Button(onClick = onLogin, modifier = Modifier.fillMaxWidth()) { Text(strings[S.loginDeepSeek]) }
+                    }
+                }
+                SettingsPage.Updates -> SettingsCard {
+                    Text(
+                        strings.format(S.versionLabel, "0" to BuildConfig.VERSION_NAME),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Button(onClick = onCheckUpdates, enabled = !updateChecking) {
+                        Text(if (updateChecking) strings[S.checkingUpdate] else strings[S.checkUpdates])
+                    }
+                    if (updateMessage != null) {
+                        Text(updateMessage, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+                SettingsPage.GitHub -> SettingsCard {
+                    Text(strings[S.githubRepositoryDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(AppLinks.GITHUB_REPO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Button(onClick = onOpenGitHub, modifier = Modifier.fillMaxWidth()) { Text(strings[S.openGitHub]) }
+                }
+                SettingsPage.AboutApp -> SettingsCard {
+                    Text(strings[S.appName], style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                    Text(
+                        strings.format(S.versionLabel, "0" to BuildConfig.VERSION_NAME),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(strings[S.aboutAppDescription], style = MaterialTheme.typography.bodyMedium)
+                }
+            }
         }
     }
-    SettingsCard {
-        Text(strings[S.githubRepository], style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(strings[S.githubRepositoryDesc], style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(AppLinks.GITHUB_REPO, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Button(onClick = onOpenGitHub, modifier = Modifier.fillMaxWidth()) { Text(strings[S.openGitHub]) }
-    }
+}
+
+private fun pageTitle(page: SettingsPage, strings: AppStrings): String = when (page) {
+    SettingsPage.Language -> strings[S.language]
+    SettingsPage.AutoRefresh -> strings[S.autoRefresh]
+    SettingsPage.FontScale -> strings[S.fontScale]
+    SettingsPage.CustomFont -> strings[S.customFont]
+    SettingsPage.RingColors -> strings[S.ringColors]
+    SettingsPage.TodayAlert -> strings[S.todayAlert]
+    SettingsPage.LowBalanceAlert -> strings[S.lowBalanceAlert]
+    SettingsPage.NotificationPermission -> strings[S.notificationPermissionItem]
+    SettingsPage.Security -> strings[S.security]
+    SettingsPage.Updates -> strings[S.checkUpdates]
+    SettingsPage.GitHub -> strings[S.githubRepository]
+    SettingsPage.AboutApp -> strings[S.aboutApp]
 }
 
 @Composable
 private fun SettingsCard(content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(

@@ -81,6 +81,11 @@ object S {
     const val settingsNotifications = "settingsNotifications"; const val settingsAbout = "settingsAbout"
     const val githubRepository = "githubRepository"; const val githubRepositoryDesc = "githubRepositoryDesc"
     const val openGitHub = "openGitHub"
+    const val settingsGroupBasics = "settingsGroupBasics"; const val settingsGroupDisplayAlerts = "settingsGroupDisplayAlerts"
+    const val settingsGroupAccountAbout = "settingsGroupAccountAbout"; const val notificationPermissionItem = "notificationPermissionItem"
+    const val permissionGranted = "permissionGranted"; const val permissionNotGranted = "permissionNotGranted"
+    const val openNotificationSettings = "openNotificationSettings"; const val aboutApp = "aboutApp"
+    const val aboutAppDescription = "aboutAppDescription"
 }
 
 private val EN = mapOf(
@@ -684,6 +689,54 @@ private val ES_CATS = mapOf(
     S.settingsGeneral to "General", S.settingsDisplay to "Pantalla", S.settingsNotifications to "Notificaciones", S.settingsAbout to "Acerca de",
     S.githubRepository to "Repositorio de GitHub", S.githubRepositoryDesc to "Abre el repositorio del proyecto en el navegador.", S.openGitHub to "Abrir repositorio de GitHub"
 )
+private val EN_GROUPS = mapOf(
+    S.settingsGroupBasics to "General", S.settingsGroupDisplayAlerts to "Display & alerts", S.settingsGroupAccountAbout to "Account & about",
+    S.notificationPermissionItem to "Notification permission", S.permissionGranted to "Granted", S.permissionNotGranted to "Not granted",
+    S.openNotificationSettings to "Open notification settings", S.aboutApp to "About app",
+    S.aboutAppDescription to "DeepSeek Meter is an Android tool for monitoring DeepSeek tokens, spending and service status."
+)
+private val ZH_GROUPS = mapOf(
+    S.settingsGroupBasics to "通用", S.settingsGroupDisplayAlerts to "显示与提醒", S.settingsGroupAccountAbout to "账号与关于",
+    S.notificationPermissionItem to "通知权限", S.permissionGranted to "已授权", S.permissionNotGranted to "未授权",
+    S.openNotificationSettings to "打开系统通知设置", S.aboutApp to "关于应用",
+    S.aboutAppDescription to "DeepSeek Meter 是一个用于查看 DeepSeek Token、费用与服务状态的 Android 工具。"
+)
+private val RU_GROUPS = mapOf(
+    S.settingsGroupBasics to "Основные", S.settingsGroupDisplayAlerts to "Экран и уведомления", S.settingsGroupAccountAbout to "Аккаунт и о программе",
+    S.notificationPermissionItem to "Разрешение на уведомления", S.permissionGranted to "Разрешено", S.permissionNotGranted to "Не разрешено",
+    S.openNotificationSettings to "Открыть настройки уведомлений", S.aboutApp to "О приложении",
+    S.aboutAppDescription to "DeepSeek Meter — Android-инструмент для отслеживания токенов, расходов и статуса DeepSeek."
+)
+private val JA_GROUPS = mapOf(
+    S.settingsGroupBasics to "一般", S.settingsGroupDisplayAlerts to "表示と通知", S.settingsGroupAccountAbout to "アカウントと情報",
+    S.notificationPermissionItem to "通知権限", S.permissionGranted to "許可済み", S.permissionNotGranted to "未許可",
+    S.openNotificationSettings to "通知設定を開く", S.aboutApp to "アプリについて",
+    S.aboutAppDescription to "DeepSeek Meter は DeepSeek の Token、費用、サービス状態を確認する Android ツールです。"
+)
+private val KO_GROUPS = mapOf(
+    S.settingsGroupBasics to "일반", S.settingsGroupDisplayAlerts to "화면 및 알림", S.settingsGroupAccountAbout to "계정 및 정보",
+    S.notificationPermissionItem to "알림 권한", S.permissionGranted to "허용됨", S.permissionNotGranted to "허용되지 않음",
+    S.openNotificationSettings to "알림 설정 열기", S.aboutApp to "앱 정보",
+    S.aboutAppDescription to "DeepSeek Meter는 DeepSeek Token, 비용 및 서비스 상태를 확인하는 Android 도구입니다."
+)
+private val DE_GROUPS = mapOf(
+    S.settingsGroupBasics to "Allgemein", S.settingsGroupDisplayAlerts to "Anzeige & Hinweise", S.settingsGroupAccountAbout to "Konto & Über",
+    S.notificationPermissionItem to "Benachrichtigungsberechtigung", S.permissionGranted to "Erteilt", S.permissionNotGranted to "Nicht erteilt",
+    S.openNotificationSettings to "Benachrichtigungseinstellungen öffnen", S.aboutApp to "Über die App",
+    S.aboutAppDescription to "DeepSeek Meter ist ein Android-Tool zur Überwachung von DeepSeek-Token, Kosten und Dienststatus."
+)
+private val IT_GROUPS = mapOf(
+    S.settingsGroupBasics to "Generali", S.settingsGroupDisplayAlerts to "Schermo e avvisi", S.settingsGroupAccountAbout to "Account e info",
+    S.notificationPermissionItem to "Permesso notifiche", S.permissionGranted to "Concesso", S.permissionNotGranted to "Non concesso",
+    S.openNotificationSettings to "Apri impostazioni notifiche", S.aboutApp to "Informazioni app",
+    S.aboutAppDescription to "DeepSeek Meter è uno strumento Android per monitorare Token, costi e stato del servizio DeepSeek."
+)
+private val ES_GROUPS = mapOf(
+    S.settingsGroupBasics to "General", S.settingsGroupDisplayAlerts to "Pantalla y alertas", S.settingsGroupAccountAbout to "Cuenta y acerca de",
+    S.notificationPermissionItem to "Permiso de notificaciones", S.permissionGranted to "Concedido", S.permissionNotGranted to "No concedido",
+    S.openNotificationSettings to "Abrir ajustes de notificaciones", S.aboutApp to "Acerca de la app",
+    S.aboutAppDescription to "DeepSeek Meter es una herramienta Android para supervisar Token, gastos y estado del servicio DeepSeek."
+)
 class AppStrings(private val values: Map<String, String>) {
     operator fun get(key: String): String = values[key] ?: EN[key] ?: key
 
@@ -695,14 +748,14 @@ class AppStrings(private val values: Map<String, String>) {
 }
 
 fun stringsFor(code: String): AppStrings = when (code.lowercase()) {
-    "zh" -> AppStrings(ZH + ZH_EXTRA + ZH_MORE + ZH_PLUS + ZH_CATS)
-    "ru" -> AppStrings(RU + RU_EXTRA + RU_MORE + RU_PLUS + RU_CATS)
-    "ja" -> AppStrings(JA + JA_EXTRA + JA_MORE + JA_PLUS + JA_CATS)
-    "ko" -> AppStrings(KO + KO_EXTRA + KO_MORE + KO_PLUS + KO_CATS)
-    "de" -> AppStrings(DE + DE_EXTRA + DE_MORE + DE_PLUS + DE_CATS)
-    "it" -> AppStrings(IT + IT_EXTRA + IT_MORE + IT_PLUS + IT_CATS)
-    "es" -> AppStrings(ES + ES_EXTRA + ES_MORE + ES_PLUS + ES_CATS)
-    else -> AppStrings(EN + EN_EXTRA + EN_MORE + EN_PLUS + EN_CATS)
+    "zh" -> AppStrings(ZH + ZH_EXTRA + ZH_MORE + ZH_PLUS + ZH_CATS + ZH_GROUPS)
+    "ru" -> AppStrings(RU + RU_EXTRA + RU_MORE + RU_PLUS + RU_CATS + RU_GROUPS)
+    "ja" -> AppStrings(JA + JA_EXTRA + JA_MORE + JA_PLUS + JA_CATS + JA_GROUPS)
+    "ko" -> AppStrings(KO + KO_EXTRA + KO_MORE + KO_PLUS + KO_CATS + KO_GROUPS)
+    "de" -> AppStrings(DE + DE_EXTRA + DE_MORE + DE_PLUS + DE_CATS + DE_GROUPS)
+    "it" -> AppStrings(IT + IT_EXTRA + IT_MORE + IT_PLUS + IT_CATS + IT_GROUPS)
+    "es" -> AppStrings(ES + ES_EXTRA + ES_MORE + ES_PLUS + ES_CATS + ES_GROUPS)
+    else -> AppStrings(EN + EN_EXTRA + EN_MORE + EN_PLUS + EN_CATS + EN_GROUPS)
 }
 
 val LocalAppStrings = staticCompositionLocalOf { AppStrings(EN) }

@@ -207,6 +207,9 @@ private fun MainScaffold(
         pendingTodayAlert = false
         pendingLowBalanceAlert = false
     }
+    val notificationSettingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        notificationPermissionGranted = hasNotificationPermission(context)
+    }
 
     val requestPermission: (Boolean, Boolean) -> Unit = { today, lowBalance ->
         if (Build.VERSION.SDK_INT >= 33 && !notificationPermissionGranted) {
@@ -373,6 +376,14 @@ private fun MainScaffold(
                 updateMessage = state.updateMessage,
                 onOpenGitHub = {
                     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, AppLinks.GITHUB_REPO.toUri())) }
+                },
+                onRequestNotificationPermission = {
+                    runCatching {
+                        notificationSettingsLauncher.launch(
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                        )
+                    }
                 },
                 onLogin = onLogin,
                 onLogout = onLogout,
